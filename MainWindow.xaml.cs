@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using ERN_Builder.VM;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -16,9 +17,13 @@ namespace ERN_Builder
 	/// </summary>
 	public partial class MainWindow : Window
 	{
-		public MainWindow()
+
+		public MainWindow(MainViewModel viewModel)
 		{
-			InitializeComponent();
+			MessageBox.Show("MainWindow constructor started");
+			DataContext = viewModel;
+
+			InitializeComponent();	
 		}
 	}
 }
