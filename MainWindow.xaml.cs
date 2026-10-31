@@ -1,14 +1,6 @@
-﻿using ERN_Builder.VM;
-using System.Text;
+﻿using ERN_Builder.Service;
+using ERN_Builder.VM;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace ERN_Builder
 {
@@ -18,12 +10,12 @@ namespace ERN_Builder
 	public partial class MainWindow : Window
 	{
 
-		public MainWindow(MainViewModel viewModel)
+		public MainWindow(MainViewModel vm, INavigationService navigationService)
 		{
-			MessageBox.Show("MainWindow constructor started");
-			DataContext = viewModel;
+			DataContext = vm;
+			InitializeComponent();
 
-			InitializeComponent();	
+			navigationService.SetFrame(MainFrame);
 		}
 	}
 }

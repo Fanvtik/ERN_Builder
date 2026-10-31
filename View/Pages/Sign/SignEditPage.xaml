@@ -1,0 +1,59 @@
+﻿<Page x:Class="ERN_Builder.View.Pages.Sign.SignEditPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ERN_Builder.View.Pages.Sign"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="SignEditWindow">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Назва"/>
+        <TextBox Grid.Row="1"
+         Margin="0,5,0,12"
+         Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <TextBlock Grid.Row="2" Text="Опис"/>
+        <TextBox Grid.Row="3"
+         Margin="0,5,0,12"
+         Height="70"
+         AcceptsReturn="True"
+         TextWrapping="Wrap"
+         Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <StackPanel Grid.Row="4">
+            <TextBlock Text="Номер"/>
+            <TextBox Text="{Binding Number, UpdateSourceTrigger=PropertyChanged}"
+             Margin="0,5,0,12"/>
+
+            <TextBlock Text="Категорія"/>
+            <ComboBox ItemsSource="{Binding Categories}"
+              SelectedItem="{Binding SignCategory}"
+              DisplayMemberPath="Name"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="5"
+            Orientation="Horizontal"
+            HorizontalAlignment="Right">
+
+            <Button Content="Зберегти"
+            Command="{Binding SaveCommand}"
+            Padding="15,7"
+            Margin="0,0,8,0"/>
+
+            <Button Content="Зброс"
+            IsCancel="True"
+            Padding="15,7"/>
+        </StackPanel>
+    </Grid>
+</Page>
