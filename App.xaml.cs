@@ -1,11 +1,11 @@
-﻿using System;
-using System.IO;
+﻿using System.IO;
 using System.Windows;
-using ERN_Builder;
 using ERN_Builder.Data;
-using ERN_Builder.Services;
-using ERN_Builder.View;
+using ERN_Builder.Service;
+using ERN_Builder.View.Pages;
+using ERN_Builder.View.Pages.Sign;
 using ERN_Builder.ViewModel;
+using ERN_Builder.ViewModel.Signs;
 using ERN_Builder.VM;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,29 +32,43 @@ namespace ERN_Builder
 
 					string dbPath = Path.Combine(folder, "RNE.db");
 
-					services.AddDbContext<DBContext>(
+					services.AddDbContextFactory<DBContext>(
 						options => options.UseSqlite(
 							$"Data Source={dbPath}"));
+					services.AddTransient<DataSeeder>();
+
+					services.AddSingleton<INavigationService, NavigationService>();
 
 					services.AddTransient<MainWindow>();
 					services.AddTransient<MainViewModel>();
 
 					services.AddTransient<SignService>();
+
+					services.AddTransient<SignPage>();
 					services.AddTransient<SignViewModel>();
-					services.AddTransient<SignWindow>();
+
+					services.AddTransient<SignEditPage>();
+					services.AddTransient<SignEditViewModel>();
+
+					services.AddTransient<SignCategoryService>();
+				/*	services.AddTransient<SignCategoryViewModel>();
+					services.AddTransient<SignCategoryWindow>();*/
 				})
 				.Build();
 		}
 
-		protected override void OnStartup(StartupEventArgs e)
+		protected override async void OnStartup(StartupEventArgs e)
 		{
 			base.OnStartup(e);
-
 			try
 			{
-				_host.Start();
+				await _host.StartAsync();
+
+				var seeder = _host.Services.GetRequiredService<DataSeeder>();
+				await seeder.SeedAsync();
+
 				var mainWindow = _host.Services
-					.GetRequiredService<SignWindow>();
+					.GetRequiredService<MainWindow>();
 				mainWindow.Show();
 			}
 			catch (Exception ex)

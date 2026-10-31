@@ -1,13 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ERN_Builder.Model;
-using ERN_Builder.Services;
-using System;
-using System.Collections.Generic;
+using ERN_Builder.Service;
+using ERN_Builder.View.Pages.Sign;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 
 namespace ERN_Builder.ViewModel
@@ -15,14 +11,22 @@ namespace ERN_Builder.ViewModel
 	public partial class SignViewModel : ObservableObject
 	{
 		private readonly SignService _service;
+		private readonly INavigationService _navigationService;
+
 		[ObservableProperty]
 		private ObservableCollection<Sign> signs = new();
 		[ObservableProperty]
 		private Sign selected;
 
-		public SignViewModel(SignService service)
+		public SignViewModel(SignService service, INavigationService navigationService)
 		{
 			_service = service;
+			_navigationService = navigationService;
+		}
+		[RelayCommand]
+		private void GoToAdd()
+		{
+			_navigationService.NavigateTo<SignEditPage>();
 		}
 		[RelayCommand]
 		private async Task LoadAsync()

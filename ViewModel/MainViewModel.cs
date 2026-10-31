@@ -1,17 +1,28 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using ERN_Builder.Services;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.Input;
+using ERN_Builder.Service;
+using ERN_Builder.View.Pages;
 
 namespace ERN_Builder.VM
 {
-	public class MainViewModel : ObservableObject	{
-		
-		public MainViewModel()
+	public partial class MainViewModel : ObservableObject
+	{
+		private readonly INavigationService _navigationService;
+		public MainViewModel(INavigationService navigationService)
 		{
+			_navigationService = navigationService;
+		}
+
+		[RelayCommand]
+		private void SignsClick()
+		{
+
+			_navigationService.NavigateTo<SignPage>();
+		}
+		[RelayCommand]
+		private void CategoriesClick()
+		{
+
 		}
 	}
 }

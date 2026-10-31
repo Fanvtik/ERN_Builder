@@ -1,12 +1,24 @@
 ﻿<Window x:Class="ERN_Builder.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:ERN_Builder"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="ERN Builder"
+        Height="600"
+        Width="1000">
     <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="200"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
+        <StackPanel Grid.Column="0">
+            <Button Content="Дорожні знаки"
+                    Command="{Binding SignsClickCommand}"/>
+
+            <Button Content="Категорії"
+                   Command="{Binding CategoriesClickCommand}"/>
+        </StackPanel>
+
+        <Frame x:Name="MainFrame" Grid.Column="1"
+                        Content="{Binding CurrentPage}"/>
     </Grid>
 </Window>

@@ -1,7 +1,7 @@
 ﻿using ERN_Builder.Data;
 using ERN_Builder.Model;
 using Microsoft.EntityFrameworkCore;
-namespace ERN_Builder.Services
+namespace ERN_Builder.Service
 {
 	public class SignService
 	{
