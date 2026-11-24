@@ -21,6 +21,7 @@
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
     <PackageReference Include="Microsoft.Msagl" Version="1.1.6" />
+    <PackageReference Include="Msagl.WpfGraphControl" Version="1.2.1" />
   </ItemGroup>
 
 </Project>

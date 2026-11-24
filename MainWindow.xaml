@@ -11,6 +11,8 @@
         </Grid.ColumnDefinitions>
 
         <StackPanel Grid.Column="0">
+            <Button Content="Граф"
+         Command="{Binding GraphClickCommand}"/>
             <Button Content="Дорожні знаки"
                     Command="{Binding SignsClickCommand}"/>
 

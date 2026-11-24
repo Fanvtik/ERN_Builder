@@ -3,8 +3,10 @@ using System.Windows;
 using ERN_Builder.Data;
 using ERN_Builder.Service;
 using ERN_Builder.View.Pages;
+using ERN_Builder.View.Pages.Graph;
 using ERN_Builder.View.Pages.Sign;
 using ERN_Builder.ViewModel;
+using ERN_Builder.ViewModel.Graphs;
 using ERN_Builder.ViewModel.Signs;
 using ERN_Builder.VM;
 using Microsoft.EntityFrameworkCore;
@@ -41,6 +43,9 @@ namespace ERN_Builder
 
 					services.AddTransient<MainWindow>();
 					services.AddTransient<MainViewModel>();
+
+					services.AddTransient<GraphPage>();
+					services.AddTransient<GraphViewModel>();
 
 					services.AddTransient<SignService>();
 
