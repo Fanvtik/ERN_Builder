@@ -2,25 +2,137 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ERN Builder"
-        Height="600"
-        Width="1000">
+        Width="1440"
+        Height="1024"
+        MinWidth="1000"
+        MinHeight="650"
+        Background="#E5E7EB"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <!-- Стиль кнопок бокового меню (RadioButton, щоб підсвічувалась активна вкладка) -->
+        <Style x:Key="SidebarNavStyle" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#1B314B"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="GroupName" Value="MainNavigation"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid Background="Transparent">
+                            <!-- Трикутний індикатор активного пункту зліва -->
+                            <Path x:Name="ActiveIndicator"
+                                  Data="M 0,0 L 7,8 L 0,16 Z"
+                                  Fill="#6E92B8"
+                                  VerticalAlignment="Center"
+                                  HorizontalAlignment="Left"
+                                  Visibility="Collapsed"/>
+
+                            <!-- Округла підкладка кнопки -->
+                            <Border x:Name="ButtonBorder"
+                                    Margin="14,2,14,2"
+                                    CornerRadius="8"
+                                    Background="Transparent"
+                                    Padding="12,0">
+                                <ContentPresenter VerticalAlignment="Center"
+                                                  HorizontalAlignment="Left"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- Ефекти наведення та активного стану -->
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#C8CDD5"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#B9D2EE"/>
+                                <Setter TargetName="ActiveIndicator" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Тонка лінія-розділювач між пунктами меню -->
+        <Style x:Key="MenuDividerStyle" TargetType="Separator">
+            <Setter Property="Margin" Value="18,6"/>
+            <Setter Property="Background" Value="#BFC5CE"/>
+            <Setter Property="Height" Value="1"/>
+        </Style>
+    </Window.Resources>
+
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="200"/>
+            <!-- Ліва панель навігації -->
+            <ColumnDefinition Width="220"/>
+            <!-- Основна область контенту -->
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <StackPanel Grid.Column="0">
-            <Button Content="Граф"
-         Command="{Binding GraphClickCommand}"/>
-            <Button Content="Дорожні знаки"
-                    Command="{Binding SignsClickCommand}"/>
+        <!-- Ліва бокова панель -->
+        <Border Grid.Column="0" Background="#D5D8DC">
+            <StackPanel>
+                <!-- Логотип та назва програми -->
+                <StackPanel Orientation="Horizontal"
+                            Margin="22,28,16,52"
+                            VerticalAlignment="Center">
+                    <Path Data="M10,2H14V8H20V12H14V18H10V12H4V8H10V2Z M6,4A2,2 0 1,1 4,6A2,2 0 0,1 6,4Z M18,4A2,2 0 1,1 16,6A2,2 0 0,1 18,4Z M6,14A2,2 0 1,1 4,16A2,2 0 0,1 6,14Z M18,14A2,2 0 1,1 16,16A2,2 0 0,1 18,14Z"
+                          Fill="#374151"
+                          Width="24" Height="24"
+                          Stretch="Uniform"
+                          Margin="0,0,10,0"/>
+                    <TextBlock Text="ERN Builder"
+                               FontSize="18"
+                               FontWeight="Bold"
+                               Foreground="#111827"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
 
-            <Button Content="Категорії"
-                   Command="{Binding CategoriesClickCommand}"/>
-        </StackPanel>
+                <!-- Пункт: Дорожні знаки -->
+                <RadioButton Style="{StaticResource SidebarNavStyle}"
+                             IsChecked="False"
+                             Command="{Binding SignsClickCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M11,4H13V7H11V4M11,10H13V14H11V10M11,17H13V20H11V17M7.5,4L4,20H8L10,4H7.5M16.5,4H14L16,20H20L16.5,4Z"
+                              Fill="#1B314B" Width="18" Height="18" Stretch="Uniform" Margin="0,0,10,0"/>
+                        <TextBlock Text="Дорожні знаки" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </RadioButton>
 
-        <Frame x:Name="MainFrame" Grid.Column="1"
-                        Content="{Binding CurrentPage}"/>
+                <Separator Style="{StaticResource MenuDividerStyle}"/>
+
+                <!-- Пункт: Категорія -->
+                <RadioButton Style="{StaticResource SidebarNavStyle}"
+                             Command="{Binding CategoriesClickCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"
+                              Fill="#1B314B" Width="18" Height="18" Stretch="Uniform" Margin="0,0,10,0"/>
+                        <TextBlock Text="Категорія" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </RadioButton>
+
+                <Separator Style="{StaticResource MenuDividerStyle}"/>
+
+                <!-- Пункт: Граф ОТС (команду GraphClickCommand має додати бекенд у MainViewModel) -->
+                <RadioButton Style="{StaticResource SidebarNavStyle}"
+                             Command="{Binding GraphClickCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M12,2C8.13,2 5,5.13 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9C19,5.13 15.87,2 12,2M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5Z"
+                              Fill="#1B314B" Width="18" Height="18" Stretch="Uniform" Margin="0,0,10,0"/>
+                        <TextBlock Text="Граф ОТС" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </RadioButton>
+            </StackPanel>
+        </Border>
+
+        <!-- Контейнер для сторінок (керується через NavigationService у MainWindow.xaml.cs) -->
+        <Frame x:Name="MainFrame"
+               Grid.Column="1"
+               NavigationUIVisibility="Hidden"
+               Background="Transparent"/>
     </Grid>
 </Window>
