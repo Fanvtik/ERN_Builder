@@ -44,27 +44,24 @@ namespace ERN_Builder
 					services.AddTransient<MainWindow>();
 					services.AddTransient<MainViewModel>();
 
-					services.AddTransient<GraphPage>();
+					services.AddTransient<View.Pages.Graph.GraphPage>();
 					services.AddTransient<GraphViewModel>();
 
-					services.AddTransient<SignService>();
-
 					services.AddTransient<SignPage>();
+					services.AddTransient<SignService>();
 					services.AddTransient<SignViewModel>();
 
 					services.AddTransient<SignEditPage>();
 					services.AddTransient<SignEditViewModel>();
 
-					services.AddTransient<SignCategoryService>();
-                    /*	services.AddTransient<SignCategoryViewModel>();
-                        services.AddTransient<SignCategoryWindow>();*/
+                    services.AddTransient<CategoryPage>();
+					services.AddTransient<ViewModel.SignCategories.SignCategoriesViewModel>();
                     services.AddTransient<SignCategoryService>();
-                    services.AddTransient<CategoryPage>();
 
-                    services.AddTransient<CategoryPage>();
                     services.AddTransient<CategoryEditPage>();
 
-                    services.AddTransient<GraphPage>();
+
+                    services.AddTransient<View.Pages.Graph.GraphPage>();
                     //services.AddTransient<GraphDetailPage>();
                 })
 				.Build();
