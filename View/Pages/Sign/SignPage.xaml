@@ -7,7 +7,6 @@
       d:DesignHeight="1024" d:DesignWidth="1220"
       Background="#E5E7EB"
       Title="SignPage">
-
     <Page.Resources>
         <!-- Стиль основних кнопок дій (Додати, Оновити, Видалити) -->
         <Style x:Key="ActionButtonStyle" TargetType="Button">
