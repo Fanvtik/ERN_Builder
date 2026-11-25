@@ -115,7 +115,6 @@
                     Margin="0,0,0,18">
             <!-- Click залишено тимчасово для перегляду форми; після підключення CategoryViewModel прибрати Click -->
             <Button Content="+  Додати"
-                    Click="AddButton_Click"
                     Command="{Binding GoToAddCommand}"
                     Background="#3B82F6"
                     Style="{StaticResource ActionButtonStyle}"
@@ -161,7 +160,7 @@
                       BorderThickness="0"
                       ColumnHeaderStyle="{StaticResource ModernColumnHeader}"
                       CellStyle="{StaticResource ModernCell}"
-                      RowStyle="{StaticResource ModernRow}">
+                      RowStyle="{StaticResource ModernRow}" >
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="80"/>
                     <DataGridTextColumn Header="Номер" Binding="{Binding Number}" Width="120"/>

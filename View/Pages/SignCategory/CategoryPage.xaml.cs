@@ -1,17 +1,24 @@
-﻿using System.Windows.Controls;
+﻿using ERN_Builder.Model;
+using ERN_Builder.Service;
+using ERN_Builder.ViewModel.SignCategories;
+using System.Windows;
+using System.Windows.Controls;
 
 namespace ERN_Builder.View.Pages.Sign
 {
     public partial class CategoryPage : Page
     {
-        public CategoryPage()
+        // через DI
+        public CategoryPage(SignCategoriesViewModel vm)
         {
+            DataContext = vm;
             InitializeComponent();
+
+            Loaded += async (_, _) => await vm.LoadCommand.ExecuteAsync(null);
         }
 
-        private void AddButton_Click(object sender, System.Windows.RoutedEventArgs e)
-        {
-            this.NavigationService?.Navigate(new CategoryEditPage());
-        }
+
+
+
     }
 }
