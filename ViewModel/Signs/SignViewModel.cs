@@ -14,9 +14,9 @@ namespace ERN_Builder.ViewModel
 		private readonly INavigationService _navigationService;
 
 		[ObservableProperty]
-		private ObservableCollection<Sign> signs = new();
+		private ObservableCollection<Model.Sign> signs = new();
 		[ObservableProperty]
-		private Sign selected;
+		private Model.Sign selected;
 
 		public SignViewModel(SignService service, INavigationService navigationService)
 		{
