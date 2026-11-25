@@ -29,7 +29,7 @@ namespace ERN_Builder.VM
 		[RelayCommand]
 		private void CategoriesClick()
 		{
-            _navigationService.NavigateTo<CategoryPage>();
-        }
+			_navigationService.NavigateTo<CategoryPage>();
+		}
     }
 }

@@ -1,7 +1,6 @@
 ﻿using ERN_Builder.Data;
 using ERN_Builder.Service;
 using ERN_Builder.View.Pages;
-using ERN_Builder.View.Pages.Graph;
 using ERN_Builder.View.Pages.Sign;
 using ERN_Builder.ViewModel;
 using ERN_Builder.ViewModel.Graphs;
@@ -44,7 +43,6 @@ namespace ERN_Builder
 					services.AddTransient<MainWindow>();
 					services.AddTransient<MainViewModel>();
 
-					services.AddTransient<View.Pages.Graph.GraphPage>();
 					services.AddTransient<GraphViewModel>();
 
 					services.AddTransient<SignPage>();
@@ -60,8 +58,7 @@ namespace ERN_Builder
 
                     services.AddTransient<CategoryEditPage>();
 
-
-                    services.AddTransient<View.Pages.Graph.GraphPage>();
+                    services.AddTransient<GraphPage>();
                     //services.AddTransient<GraphDetailPage>();
                 })
 				.Build();
