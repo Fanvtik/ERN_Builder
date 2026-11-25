@@ -28,7 +28,13 @@ namespace ERN_Builder.VM
 		[RelayCommand]
 		private void CategoriesClick()
 		{
+            _navigationService.NavigateTo<CategoryPage>();
+        }
 
-		}
-	}
+        [RelayCommand]
+        private void GraphClick()
+        {
+            _navigationService.NavigateTo<GraphPage>();
+        }
+    }
 }
