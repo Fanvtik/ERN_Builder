@@ -20,6 +20,7 @@ namespace ERN_Builder.ViewModel.Signs
 
 		[ObservableProperty]
 		private SignEditDTO sign = new();
+
 		[ObservableProperty]
 		private ObservableCollection<SignCategory> categories = new();
 		private bool IsEditMode { get; set; }

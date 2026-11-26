@@ -121,7 +121,7 @@
                         <StackPanel Grid.Column="2">
                             <TextBlock Text="Категорія" Style="{StaticResource FieldLabel}"/>
                             <ComboBox ItemsSource="{Binding Categories}"
-                                      SelectedItem="{Binding Sign.CategoryId,Mode=TwoWay}"
+                                      SelectedValue="{Binding Sign.CategoryId,Mode=TwoWay}"
                                       SelectedValuePath="Id"
                                       DisplayMemberPath="Name"
                                       Height="38"
