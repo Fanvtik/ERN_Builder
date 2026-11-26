@@ -14,7 +14,7 @@ namespace ERN_Builder.ViewModel.Graphs
 		bool isCreateEdgeMode;
 
 		[ObservableProperty]
-		string? selectedNodeId;
+		Node selectedNode;
 		[ObservableProperty]
 		private Graph graph = new("Graph");
 
@@ -174,21 +174,21 @@ namespace ERN_Builder.ViewModel.Graphs
 		[RelayCommand]	
 		void AddToSelectedKnot()
 		{
-			if(SelectedNodeId == null)
+			if(SelectedNode == null)
 			{
 				Status = "Оберіть вершину";
 				return;
 			}
-			var snId = SelectedNodeId;
+			var snId = SelectedNode.Id;
 			string newNId = $"{snId.First()}{_nodeCounter++}";
 			AddNodeInternal(newNId);
-			AddEdgeInternal(SelectedNodeId, newNId.ToString());
+			AddEdgeInternal(SelectedNode.Id, newNId.ToString());
 			RefreshGraph();
 		}
 		[RelayCommand]
 		private void RemoveSelectedNode()
 		{
-			if (SelectedNodeId == null)
+			if (SelectedNode.Id == null)
 			{
 				Status = "Вершина не выбрана";
 				return;
@@ -196,10 +196,10 @@ namespace ERN_Builder.ViewModel.Graphs
 
 			
 
-			RemoveNode(SelectedNodeId);
+			RemoveNode(SelectedNode.Id);
 
-			Status = $"Вершина {SelectedNodeId} удалена";
-			SelectedNodeId = null;
+			Status = $"Вершина {SelectedNode.Id} удалена";
+			SelectedNode.Id = null;
 
 			RefreshGraph();
 

@@ -52,23 +52,23 @@ namespace ERN_Builder.View.Pages.Sign
 			}
 			if (_viewer.ObjectUnderMouseCursor is IViewerNode viewerNode)
 			{
-				var current = viewerNode.Node.Id;
-				var previous = _viewModel.SelectedNodeId;
+				var current = viewerNode.Node;
+				var previous = _viewModel.SelectedNode;
 
 
 				if (previous != null && _viewModel.IsCreateEdgeMode)
 				{
-					_viewModel.AddEdgeCommand.Execute(new[] {previous,current});
+					_viewModel.AddEdgeCommand.Execute(new[] {previous.Id,current.Id});
 				}
-				_viewModel.SelectedNodeId = current;
+				_viewModel.SelectedNode = current;
 				
 			}
 			else
 			{
-				_viewModel.SelectedNodeId = null;
+				_viewModel.SelectedNode = null;
 
 			}
-			_viewModel.Status = $"Обрана вершина з id {_viewModel.SelectedNodeId})";
+			_viewModel.Status = $"Обрана вершина з id {_viewModel.SelectedNode.Id})";
 
 			e.Handled=true;
 		}
