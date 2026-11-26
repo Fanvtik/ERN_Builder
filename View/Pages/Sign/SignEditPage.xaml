@@ -114,14 +114,15 @@
 
                         <StackPanel Grid.Column="0">
                             <TextBlock Text="Номер знака" Style="{StaticResource FieldLabel}"/>
-                            <TextBox Text="{Binding Number, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox Text="{Binding Sign.Number, UpdateSourceTrigger=PropertyChanged}"
                                      Style="{StaticResource RoundedTextBox}"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="2">
                             <TextBlock Text="Категорія" Style="{StaticResource FieldLabel}"/>
                             <ComboBox ItemsSource="{Binding Categories}"
-                                      SelectedItem="{Binding SignCategory}"
+                                      SelectedItem="{Binding Sign.CategoryId,Mode=TwoWay}"
+                                      SelectedValuePath="Id"
                                       DisplayMemberPath="Name"
                                       Height="38"
                                       FontSize="14"
@@ -131,12 +132,12 @@
                     </Grid>
 
                     <TextBlock Text="Назва" Style="{StaticResource FieldLabel}"/>
-                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                    <TextBox Text="{Binding Sign.Name, UpdateSourceTrigger=PropertyChanged}"
                              Style="{StaticResource RoundedTextBox}"
                              Margin="0,0,0,16"/>
 
                     <TextBlock Text="Опис" Style="{StaticResource FieldLabel}"/>
-                    <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
+                    <TextBox Text="{Binding Sign.Description, UpdateSourceTrigger=PropertyChanged}"
                              Style="{StaticResource RoundedTextBox}"
                              Height="100"
                              AcceptsReturn="True"
@@ -154,7 +155,7 @@
 
                         <Border Grid.Column="0" Height="84" Background="White"
                                 BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="10" Padding="4">
-                            <Image Source="{Binding ImagePath}" Stretch="Uniform"/>
+                            <Image Source="{Binding Sign.ImagePath}" Stretch="Uniform"/>
                         </Border>
 
                         <Border Grid.Column="2" Height="84" Background="White"
