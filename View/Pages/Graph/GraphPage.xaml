@@ -168,11 +168,11 @@
                                    FontSize="14"
                                    FontWeight="SemiBold"
                                    Foreground="#1F2937"
-                                   Margin="0,0,0,8"/>
-
-                        <!-- Рядок статусу дій із GraphViewModel -->
-                        <TextBlock Text="{Binding Status}"
-                                   FontSize="12"
+                                   Margin="0,0,0,12"/>
+                        <TextBlock Text="{Binding Status}"/>
+                        <!-- Адреса / вулиця вибраного вузла -->
+                        <TextBlock Text="{Binding SelectedNode.Address, FallbackValue='вул. Перемоги'}"
+                                   FontSize="14"
                                    FontWeight="Medium"
                                    Foreground="#6B7280"
                                    TextWrapping="Wrap"
@@ -280,7 +280,7 @@
                                 <!-- Синя кнопка додавання нового вузла на граф -->
                                 <Button Grid.Column="2"
                                         Content="Додати вузол"
-                                        Command="{Binding AddNodeCommand}"
+                                        Command="{Binding AddToSelectedKnotCommand}"
                                         Background="#3B82F6"
                                         Padding="8,0"
                                         FontSize="12"
@@ -294,7 +294,11 @@
                                     Width="106"
                                     HorizontalAlignment="Left"
                                     FontSize="12"
-                                    Style="{StaticResource PillButtonStyle}"/>
+                                    Style="{StaticResource PillButtonStyle}" />
+                            <CheckBox
+                                    Content="Режим создания рёбер"
+                                    IsChecked="{Binding IsCreateEdgeMode}"
+                                    Margin="10"/>           
                         </StackPanel>
                     </Border>
                 </Grid>

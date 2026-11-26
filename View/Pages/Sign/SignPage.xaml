@@ -138,6 +138,19 @@
                     </Style>
                 </Button.Style>
             </Button>
+            <Button Content="Редагувати"
+         Command="{Binding GoToEditCommand}"
+         Background="#EF6666">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource ActionButtonStyle}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Selected}" Value="{x:Null}">
+                                <Setter Property="IsEnabled" Value="False"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
         </StackPanel>
 
         <!-- Біла картка з таблицею знаків -->

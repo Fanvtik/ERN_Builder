@@ -2,7 +2,6 @@
 using Microsoft.Msagl.Drawing;
 using Microsoft.Msagl.WpfGraphControl;
 using System.ComponentModel;
-using System.Windows;
 using System.Windows.Controls;
 
 namespace ERN_Builder.View.Pages.Sign
@@ -11,6 +10,7 @@ namespace ERN_Builder.View.Pages.Sign
 	{
 		private readonly GraphViewer _viewer;
 		private readonly GraphViewModel _viewModel;
+
 
 		public GraphPage(GraphViewModel viewModel)
 		{
@@ -23,13 +23,13 @@ namespace ERN_Builder.View.Pages.Sign
 			_viewer.BindToPanel(GraphContainer);
 
 			_viewer.Graph = _viewModel.Graph;
-
+			
 			_viewer.MouseDown += Viewer_MouseDown;
 			_viewModel.PropertyChanged += ViewModel_PropertyChanged;
 			Loaded += (_, _) => _viewModel.RefreshGraph();
 		}
 
-		private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+		void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
 		{
 			if (e.PropertyName == nameof(GraphViewModel.Graph))
 			{
@@ -38,17 +38,40 @@ namespace ERN_Builder.View.Pages.Sign
 		}
 		private void Viewer_MouseDown(object sender, MsaglMouseEventArgs e)
 		{
+			if (_viewer.ObjectUnderMouseCursor is IViewerEdge viewerEdge)
+			{
+				
+				var edge = viewerEdge.Edge;
+
+				string source = edge.Source;
+				string target = edge.Target;
+
+				_viewModel.RemoveSelectedEdgeCommand.Execute(
+					new[] { source, target });
+
+			}
 			if (_viewer.ObjectUnderMouseCursor is IViewerNode viewerNode)
 			{
-				var node = viewerNode.Node;
+				var current = viewerNode.Node.Id;
+				var previous = _viewModel.SelectedNodeId;
 
-				_viewModel.SelectedNode = node;
-				_viewModel.Status = $"Обрана вершина з id {node.Id})";
+
+				if (previous != null && _viewModel.IsCreateEdgeMode)
+				{
+					_viewModel.AddEdgeCommand.Execute(new[] {previous,current});
+				}
+				_viewModel.SelectedNodeId = current;
+				
 			}
 			else
 			{
-				_viewModel.SelectedNode = null;
+				_viewModel.SelectedNodeId = null;
+
 			}
+			_viewModel.Status = $"Обрана вершина з id {_viewModel.SelectedNodeId})";
+
+			e.Handled=true;
 		}
+		
 	}
 }
