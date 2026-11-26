@@ -1,9 +1,9 @@
-﻿using ERN_Builder.Model;
+﻿using ERN_Builder.Model.Sign;
 using Microsoft.EntityFrameworkCore;
 
 namespace ERN_Builder.Data
 {
-	public class DataSeeder
+    public class DataSeeder
 	{
 		private readonly IDbContextFactory<DBContext> _factory;
 
@@ -31,6 +31,7 @@ namespace ERN_Builder.Data
 			new() { Name = "Наказові",Number=4 },
 			new() { Name = "Інформаційно-вказівні",Number=5 },
 			new() { Name = "Знаки сервісу",Number=6 },
+			new() { Name = "Таблички",Number=7 },
 		};
 			var signs = new List<Sign>
 		{

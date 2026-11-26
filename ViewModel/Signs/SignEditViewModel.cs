@@ -2,21 +2,22 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ERN_Builder.DTO.Sign;
-using ERN_Builder.Model;
+using ERN_Builder.Model.Sign;
 using ERN_Builder.Service;
 using ERN_Builder.View.Pages;
-using ERN_Builder.ViewModel.SignCategories;
+using Microsoft.Win32;
 using System.Collections.ObjectModel;
 using System.Windows;
 namespace ERN_Builder.ViewModel.Signs
 {
 	public partial class SignEditViewModel : ObservableObject
 	{
-		private readonly SignService _signService;
-		private readonly SignCategoryService _signCategoryService;
-		private readonly INavigationService _navigationService;
-		private readonly IMapper _mapper;
-		private int? orginalId;
+		readonly SignService _signService;
+		readonly SignCategoryService _signCategoryService;
+		readonly ImageService _imageService;
+		readonly INavigationService _navigationService;
+		readonly IMapper _mapper;
+		int? orginalId;
 
 		[ObservableProperty]
 		private SignEditDTO sign = new();
@@ -26,10 +27,15 @@ namespace ERN_Builder.ViewModel.Signs
 		private bool IsEditMode { get; set; }
 		public bool IsSaved { get; private set; }
 
-		public SignEditViewModel(SignService signService, SignCategoryService signCategoryService, INavigationService navigationService,IMapper mapper)
+		public SignEditViewModel(SignService signService,
+								SignCategoryService signCategoryService,
+								ImageService imageService,
+								INavigationService navigationService,
+								IMapper mapper)
 		{
 			_signService = signService;
 			_signCategoryService = signCategoryService;
+			_imageService = imageService;
 			_navigationService = navigationService;
 			_mapper = mapper;
 		}
@@ -40,13 +46,16 @@ namespace ERN_Builder.ViewModel.Signs
 			if (id != null)
 			{
 				IsEditMode = true;
-				Sign = _mapper.Map<SignEditDTO>(await _signService.GetByIdAsync(id.Value));
-				if (Sign == null)
+				var entity = await _signService.GetByIdAsync(id.Value);
+				if (entity == null)
 				{
 					MessageBox.Show("Знак не знайдено");
 					return;
 				}
-				
+				Sign = _mapper.Map<SignEditDTO>(entity);
+				if (string.IsNullOrEmpty(entity.ImagePath))
+					return;
+				Sign.SelectedImagePath = _imageService.GetImagePath(entity.ImagePath)!;
 			}
 		}
 
@@ -55,8 +64,9 @@ namespace ERN_Builder.ViewModel.Signs
 		{
 			try
 			{
-				var entity = _mapper.Map<Sign>(Sign);
 
+				var entity = _mapper.Map<Sign>(Sign);
+				entity.ImagePath=_imageService.SaveImage(Sign.SelectedImagePath,Sign.Id);
 				if (IsEditMode)
 					await _signService.UpdateAsync(entity);
 				else
@@ -68,6 +78,19 @@ namespace ERN_Builder.ViewModel.Signs
 			}
 			IsSaved = true;
 			_navigationService.NavigateTo<SignPage>();
+		}
+		[RelayCommand]
+		void SelectImage()
+		{
+			var dialog = new OpenFileDialog
+			{
+				Filter = "Изображения|*.jpg;*.jpeg;*.png;*.bmp;*.webp"
+			};
+
+			if (dialog.ShowDialog() == true)
+			{
+				Sign.SelectedImagePath = dialog.FileName;
+			}
 		}
 	}
 }

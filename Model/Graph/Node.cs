@@ -1,14 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace ERN_Builder.Model.Graph
+﻿namespace ERN_Builder.Model.Graph
 {
 	public class Node
 	{
-		public string Id { get; set; } = "";
+		public string Id { get; set; }
+
 		public string Label { get; set; } = "";
+
+		public string Address { get; set; } = "";
+        public List<Sign.Sign> Signs { get; set; }=new();
+        public int GraphId { get; set; }
+		public Graph Graph { get; set; } = default!;
 	}
 }

@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using ERN_Builder.Model;
+using ERN_Builder.Model.Sign;
 using ERN_Builder.Service;
 using ERN_Builder.View.Pages.Sign;
 using System;

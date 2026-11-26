@@ -2,6 +2,7 @@
 using Microsoft.Msagl.Drawing;
 using CommunityToolkit.Mvvm.Input;
 using ERN_Builder.Service.Graph;
+using ERN_Builder.Model.Sign;
 
 namespace ERN_Builder.ViewModel.Graphs
 {
@@ -246,7 +247,7 @@ namespace ERN_Builder.ViewModel.Graphs
             var listBox = new System.Windows.Controls.ListBox
             {
                 ItemsSource = signs,
-                DisplayMemberPath = nameof(ERN_Builder.Model.Sign.Name),
+                DisplayMemberPath = nameof(Sign.Name),
                 FontSize = 14
             };
             System.Windows.Controls.Grid.SetRow(listBox, 0);
@@ -281,7 +282,7 @@ namespace ERN_Builder.ViewModel.Graphs
             dialog.Content = grid;
 
             // Відкриваємо вікно вибору; якщо закрили або нічого не обрали — припиняємо виконання
-            if (dialog.ShowDialog() != true || listBox.SelectedItem is not ERN_Builder.Model.Sign selectedSign)
+            if (dialog.ShowDialog() != true || listBox.SelectedItem is not Sign selectedSign)
                 return;
 
             // Зберігаємо короткий номер знака у підпис моделі вершини (щоб не роздувати коло)
