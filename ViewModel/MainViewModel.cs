@@ -2,7 +2,6 @@
 using CommunityToolkit.Mvvm.Input;
 using ERN_Builder.Service;
 using ERN_Builder.View.Pages;
-using ERN_Builder.View.Pages.Graph;
 using ERN_Builder.View.Pages.Sign;
 
 namespace ERN_Builder.VM
@@ -24,7 +23,7 @@ namespace ERN_Builder.VM
 		[RelayCommand]
 		private void GraphClick()
 		{
-			_navigationService.NavigateTo<View.Pages.Graph.GraphPage>();
+			_navigationService.NavigateTo<GraphPage>();
 		}
 		[RelayCommand]
 		private void CategoriesClick()

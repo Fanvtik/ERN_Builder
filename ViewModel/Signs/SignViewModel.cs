@@ -67,6 +67,10 @@ namespace ERN_Builder.ViewModel
 				MessageBox.Show(ex.Message, "Ошибка удаления");
 			}
 		}
-
+		[RelayCommand] 
+		void GoToEdit()
+		{
+			_navigationService.NavigateTo<SignEditPage>(Selected.Id);
+		}
 	}
 }

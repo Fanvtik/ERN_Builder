@@ -1,4 +1,5 @@
-﻿using ERN_Builder.Data;
+﻿using AutoMapper;
+using ERN_Builder.Data;
 using ERN_Builder.Model;
 using Microsoft.EntityFrameworkCore;
 namespace ERN_Builder.Service
@@ -6,15 +7,17 @@ namespace ERN_Builder.Service
 	public class SignService
 	{
 		private readonly DBContext _context;
-		public SignService(DBContext context)
+		readonly IMapper _mapper;
+		public SignService(DBContext context, IMapper mapper)
 		{
 			_context = context;
+			_mapper = mapper;
 		}
 		public async Task<List<Sign>> GetAllAsync()
 		{
 			return await _context.Signs.AsNoTracking().ToListAsync();
 		}
-		public async Task<Sign?> GetById(int id)
+		public async Task<Sign?> GetByIdAsync(int id)
 		{
 			return await _context.Signs.FirstOrDefaultAsync(x => x.Id == id);
 		}
@@ -26,12 +29,12 @@ namespace ERN_Builder.Service
 		public async Task UpdateAsync(Sign updatedSign)
 		{
 			var sign = await _context.Signs
-				.FindAsync(updatedSign.Id);
+		.FirstOrDefaultAsync(s => s.Id == updatedSign.Id);
 
 			if (sign is null)
 				throw new NullReferenceException(nameof(sign));
-
-
+			
+			_mapper.Map(updatedSign, sign);
 			await _context.SaveChangesAsync();
 		}
 		public async Task DeleteAsync(int id)

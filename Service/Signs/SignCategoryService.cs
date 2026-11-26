@@ -15,7 +15,7 @@ namespace ERN_Builder.Service
         {
             return await _context.SignCategories.AsNoTracking().ToListAsync();
         }
-		public async Task<SignCategory?> GetById(int id)
+		public async Task<SignCategory?> GetByIdAsync(int id)
 		{
 			return await _context.SignCategories.FirstOrDefaultAsync(x => x.Id == id);
 		}

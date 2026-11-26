@@ -1,4 +1,5 @@
 ﻿using ERN_Builder.Data;
+using ERN_Builder.Mapping;
 using ERN_Builder.Service;
 using ERN_Builder.View.Pages;
 using ERN_Builder.View.Pages.Sign;
@@ -39,6 +40,11 @@ namespace ERN_Builder
 					services.AddTransient<DataSeeder>();
 
 					services.AddSingleton<INavigationService, NavigationService>();
+					
+					services.AddAutoMapper(cfg =>
+					{
+						cfg.AddProfile<SignProfile>();
+					});
 
 					services.AddTransient<MainWindow>();
 					services.AddTransient<MainViewModel>();

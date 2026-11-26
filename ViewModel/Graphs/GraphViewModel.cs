@@ -9,13 +9,17 @@ namespace ERN_Builder.ViewModel.Graphs
 	{
 		private readonly Model.Graph.Graph _graphModel = new();
 		private int _nodeCounter = 0;
+
+		[ObservableProperty]
+		bool isCreateEdgeMode;
+
+		[ObservableProperty]
+		string? selectedNodeId;
 		[ObservableProperty]
 		private Graph graph = new("Graph");
 
 		[ObservableProperty]
 		private string status = "Граф пуст";
-		[ObservableProperty]
-		Node? selectedNode;
 		public GraphViewModel()
 		{
 			CreateSampleGraph();
@@ -42,38 +46,56 @@ namespace ERN_Builder.ViewModel.Graphs
 			Status = "Создан тестовый граф";
 		}
 		[RelayCommand]
-		private void AddNode()
+		private void AddEdge(string[] nodes)
 		{
-			string id = $"N{++_nodeCounter}";
+			string sourceId = nodes[0];
+			string targetId = nodes[1];
+			if (sourceId==null||targetId==null)
+				return;
 
-			AddNodeInternal(id);
-
-			RefreshGraph();
-
-			Status = $"Добавлена вершина {id}";
-		}
-
-		[RelayCommand]
-		private void ConnectLastTwo()
-		{
-			if (_graphModel.Nodes.Count < 2)
+			if (sourceId == targetId)
 			{
-				Status = "Недостаточно вершин";
+				Status = "Нельзя соединить вершину с самой собой";
 				return;
 			}
 
-			var lastTwo = _graphModel.Nodes
-				.TakeLast(2)
-				.ToList();
+			if (!_graphModel.Nodes.Any(n => n.Id == sourceId) ||
+				!_graphModel.Nodes.Any(n => n.Id == targetId))
+				return;
 
-			AddEdgeInternal(
-				lastTwo[0].Id,
-				lastTwo[1].Id);
+			bool exists = _graphModel.Edges.Any(e =>
+				(e.Source == sourceId && e.Target == targetId) ||
+				(e.Source == targetId && e.Target == sourceId));
+
+			if (exists)
+			{
+				Status = "Ребро уже существует";
+				return;
+			}
+
+			AddEdgeInternal(sourceId, targetId);
+			RefreshGraph();
+
+			Status = $"Добавлено ребро: {sourceId} → {targetId}";
+		}
+		[RelayCommand]
+		private void RemoveSelectedEdge(string[] nodes)
+		{
+
+			string sourceId = nodes[0];
+			string targetId = nodes[1];
+			if (sourceId == null || targetId == null)
+				return;
+
+			_graphModel.Edges.RemoveAll(e =>
+				(e.Source == sourceId && e.Target == targetId) ||
+				(e.Source == targetId && e.Target == sourceId));
 
 			RefreshGraph();
 
-			Status = $"Соединены {lastTwo[0].Id} и {lastTwo[1].Id}";
+			Status = $"Ребро {sourceId} — {targetId} удалено";
 		}
+
 		[RelayCommand]
 		private void ClearGraph()
 		{
@@ -152,35 +174,35 @@ namespace ERN_Builder.ViewModel.Graphs
 		[RelayCommand]	
 		void AddToSelectedKnot()
 		{
-			if(SelectedNode == null)
+			if(SelectedNodeId == null)
 			{
 				Status = "Оберіть вершину";
 				return;
 			}
-			var snId = SelectedNode.Id;
+			var snId = SelectedNodeId;
 			string newNId = $"{snId.First()}{_nodeCounter++}";
-			AddNodeInternal(snId);
-			AddEdgeInternal(SelectedNode.Id, newNId.ToString());
+			AddNodeInternal(newNId);
+			AddEdgeInternal(SelectedNodeId, newNId.ToString());
 			RefreshGraph();
 		}
 		[RelayCommand]
 		private void RemoveSelectedNode()
 		{
-			if (SelectedNode == null)
+			if (SelectedNodeId == null)
 			{
 				Status = "Вершина не выбрана";
 				return;
 			}
 
-			string id = SelectedNode.Id;
+			
 
-			RemoveNode(id);
+			RemoveNode(SelectedNodeId);
 
-			SelectedNode = null;
+			Status = $"Вершина {SelectedNodeId} удалена";
+			SelectedNodeId = null;
 
 			RefreshGraph();
 
-			Status = $"Вершина {id} удалена";
 		}
 	}
 }
