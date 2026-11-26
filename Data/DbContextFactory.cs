@@ -1,6 +1,4 @@
-﻿using System;
-using System.IO;
-using ERN_Builder.Data;
+﻿using System.IO;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 

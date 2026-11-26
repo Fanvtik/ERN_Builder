@@ -155,7 +155,7 @@
 
                         <Border Grid.Column="0" Height="84" Background="White"
                                 BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="10" Padding="4">
-                            <Image Source="{Binding Sign.ImagePath}" Stretch="Uniform"/>
+                            <Image Source="{Binding Sign.SelectedImagePath}" Stretch="Uniform"/>
                         </Border>
 
                         <Border Grid.Column="2" Height="84" Background="White"
