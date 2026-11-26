@@ -204,5 +204,105 @@ namespace ERN_Builder.ViewModel.Graphs
 			RefreshGraph();
 
 		}
-	}
+
+        [RelayCommand]
+		private void AttachSign()
+		{
+            // Перевіряємо, чи обрано вершину на графі перед прив'язкою знака
+            if (SelectedNode == null)
+            {
+                Status = "Оберіть вершину";
+                return;
+            }
+
+            // Отримуємо список усіх дорожніх знаків із бази даних SQLite через фабрику контексту
+            using var db = new ERN_Builder.Data.DBContextFactory().CreateDbContext(System.Array.Empty<string>());
+            var signs = db.Signs.ToList();
+
+            // Якщо в таблиці знаків порожньо — повідомляємо у статус і виходимо
+            if (signs.Count == 0)
+            {
+                Status = "У базі немає жодного знака";
+                return;
+            }
+
+            // Створюємо модальне вікно вибору дорожнього знака поверх головного вікна програми
+            var dialog = new System.Windows.Window
+            {
+                Title = $"Оберіть знак для вершини {SelectedNode.Id}",
+                Width = 360,
+                Height = 400,
+                WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner,
+                Owner = System.Windows.Application.Current?.MainWindow,
+                ResizeMode = System.Windows.ResizeMode.NoResize
+            };
+
+            // Налаштовуємо сітку вікна: верхній рядок під список, нижній — під кнопку підтвердження
+            var grid = new System.Windows.Controls.Grid { Margin = new System.Windows.Thickness(14) };
+            grid.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = new System.Windows.GridLength(1, System.Windows.GridUnitType.Star) });
+            grid.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = System.Windows.GridLength.Auto });
+
+            // Список знаків із бази даних (відображається назва знака)
+            var listBox = new System.Windows.Controls.ListBox
+            {
+                ItemsSource = signs,
+                DisplayMemberPath = nameof(ERN_Builder.Model.Sign.Name),
+                FontSize = 14
+            };
+            System.Windows.Controls.Grid.SetRow(listBox, 0);
+
+            // Кнопка підтвердження вибору (також спрацьовує по натисканню Enter)
+            var okBtn = new System.Windows.Controls.Button
+            {
+                Content = "Додати",
+                Height = 32,
+                Margin = new System.Windows.Thickness(0, 10, 0, 0),
+                IsDefault = true
+            };
+
+            // Закриваємо вікно з результатом true, якщо в списку обрано елемент
+            okBtn.Click += (_, _) =>
+            {
+                if (listBox.SelectedItem != null)
+                    dialog.DialogResult = true;
+            };
+
+            // Дозволяємо також підтвердити вибір подвійним кліком по рядку
+            listBox.MouseDoubleClick += (_, _) =>
+            {
+                if (listBox.SelectedItem != null)
+                    dialog.DialogResult = true;
+            };
+            System.Windows.Controls.Grid.SetRow(okBtn, 1);
+
+            // Додаємо список і кнопку у сітку вікна
+            grid.Children.Add(listBox);
+            grid.Children.Add(okBtn);
+            dialog.Content = grid;
+
+            // Відкриваємо вікно вибору; якщо закрили або нічого не обрали — припиняємо виконання
+            if (dialog.ShowDialog() != true || listBox.SelectedItem is not ERN_Builder.Model.Sign selectedSign)
+                return;
+
+            // Зберігаємо короткий номер знака у підпис моделі вершини (щоб не роздувати коло)
+            // та зберігаємо повний об'єкт Sign у SelectedNode.UserData для списку правої панелі
+            var nodeModel = _graphModel.Nodes.FirstOrDefault(n => n.Id == SelectedNode.Id);
+            if (nodeModel != null)
+            {
+                nodeModel.Label = $"{nodeModel.Id}\n№{selectedSign.Number}";
+                RefreshGraph();
+
+                // Знаходимо оновлену вершину MSAGL та прикріплюємо до неї обраний знак
+                var updatedNode = Graph.FindNode(nodeModel.Id);
+                if (updatedNode != null)
+                {
+                    updatedNode.UserData = selectedSign;
+                    SelectedNode = updatedNode;
+                }
+            }
+
+            // Оновлюємо текст статусу на правій панелі
+            Status = $"До вершини {SelectedNode?.Id} прив'язано знак \"{selectedSign.Name}\"";
+        }
+    }
 }

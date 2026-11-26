@@ -29,7 +29,7 @@
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <!-- Затемнення при наведенні -->
+                            <!-- Затемнення при наведенні курсора -->
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="border" Property="Opacity" Value="0.88"/>
                             </Trigger>
@@ -85,7 +85,7 @@
             <!-- Полотно графа + права панель інформації -->
         </Grid.RowDefinitions>
 
-        <!-- Заголовок сторінки (FallbackValue показує "Мережа 1", доки не підключено ViewModel) -->
+        <!-- Заголовок сторінки (FallbackValue показує "Мережа 1") -->
         <TextBlock Grid.Row="0"
                    Text="{Binding GraphName, FallbackValue='Мережа 1'}"
                    FontSize="32"
@@ -99,12 +99,10 @@
                 BorderBrush="#D1D5DB"
                 BorderThickness="1">
             <StackPanel Orientation="Horizontal">
-                <!-- Плитка переходу / вибору шаблону "перехрестя 2х1" -->
-                <!-- УВАГА ДЛЯ БЕКЕНДУ: після підключення GraphViewModel прибрати Click і використовувати Command -->
+                <!-- Плитка вибору шаблону "перехрестя 2х1" -->
                 <Button Width="140"
                         Style="{StaticResource ToolbarTileButtonStyle}"
-                        
-                        >
+                        Command="{Binding OpenTemplateCommand}">
                     <TextBlock Text="перехрестя 2х1"
                                FontSize="12"
                                FontWeight="Bold"
@@ -115,30 +113,27 @@
             </StackPanel>
         </Border>
 
-        <!-- Нижня робоча зона: полотно зліва, панель інформації справа -->
+        <!-- Нижня робоча зона: граф зліва, панель інформації справа -->
         <Grid Grid.Row="3">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
-                <!-- Полотно графа -->
+                <!-- Контейнер MSAGL-графа -->
                 <ColumnDefinition Width="20"/>
-                <!-- Відступ між полотном і панеллю -->
+                <!-- Відступ між графом і панеллю -->
                 <ColumnDefinition Width="260"/>
                 <!-- Права картка властивостей -->
             </Grid.ColumnDefinitions>
 
-            <!-- Біла область полотна для малювання графа -->
+            <!-- Біла область полотна для відображення графа -->
             <Border Grid.Column="0"
                     Background="White"
                     BorderBrush="#D1D5DB"
                     BorderThickness="1"
                     ClipToBounds="True">
-                <!-- ScrollViewer дозволяє прокручувати великий граф без обрізання -->
                 <ScrollViewer HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Auto">
-                    <!-- Основний Canvas, на якому бекенд/логіка графа малюватиме вузли та стрілки -->
-                    <Grid Grid.Row="2" Grid.Column="0" x:Name="GraphContainer">
-
-                    </Grid>
+                    <!-- Контейнер, до якого у GraphPage.xaml.cs прив'язується GraphViewer -->
+                    <Grid x:Name="GraphContainer" Background="White"/>
                 </ScrollViewer>
             </Border>
 
@@ -152,9 +147,9 @@
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <!-- Текстові дані про вибраний вузол -->
+                        <!-- Дані про вибраний вузол -->
                         <RowDefinition Height="*"/>
-                        <!-- Список пов'язаних знаків -->
+                        <!-- Блок прикріпленого знака -->
                         <RowDefinition Height="Auto"/>
                         <!-- Нижня панель кнопок дій -->
                     </Grid.RowDefinitions>
@@ -168,8 +163,8 @@
                                    TextWrapping="Wrap"
                                    Margin="0,0,0,18"/>
 
-                        <!-- Назва вибраного вузла -->
-                        <TextBlock Text="{Binding SelectedNode.Name, FallbackValue='Вузол 1'}"
+                        <!-- ID вибраного вузла на графі (показує підказку, якщо вузол не обрано) -->
+                        <TextBlock Text="{Binding SelectedNode.Id, TargetNullValue='Вузол не обрано', FallbackValue='Вузол не обрано'}"
                                    FontSize="14"
                                    FontWeight="SemiBold"
                                    Foreground="#1F2937"
@@ -179,17 +174,18 @@
                         <TextBlock Text="{Binding SelectedNode.Address, FallbackValue='вул. Перемоги'}"
                                    FontSize="14"
                                    FontWeight="Medium"
-                                   Foreground="#374151"
+                                   Foreground="#6B7280"
+                                   TextWrapping="Wrap"
                                    Margin="0,0,0,22"/>
 
-                        <!-- Блок "Пов'язаний знак" -->
+                        <!-- Заголовок блоку пов'язаного знака -->
                         <TextBlock Text="Пов'язаний знак"
                                    FontSize="14"
                                    FontWeight="Bold"
                                    Foreground="#111827"
                                    Margin="0,0,0,10"/>
 
-                        <!-- Кнопка "+" для прикріплення дорожнього знака до вузла -->
+                        <!-- Кнопка "+" для відкриття вікна вибору дорожнього знака -->
                         <Button Content="+"
                                 Command="{Binding AttachSignCommand}"
                                 Background="#3B82F6"
@@ -201,22 +197,60 @@
                                 Margin="0,0,0,12"/>
                     </StackPanel>
 
-                    <!-- Список прикріплених до вузла знаків (заповнюється з ViewModel) -->
+                    <!-- Картка прикріпленого до вибраної вершини знака (дані беруться із SelectedNode.UserData) -->
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding SelectedNode.Signs}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Background="#F3F4F6"
-                                            CornerRadius="6"
-                                            Padding="10,6"
-                                            Margin="0,0,0,6">
-                                        <TextBlock Text="{Binding Name}"
-                                                   FontSize="13"
-                                                   Foreground="#1F2937"/>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <Border Background="#F3F4F6"
+                                BorderBrush="#E5E7EB"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="10,8"
+                                VerticalAlignment="Top">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <!-- За замовчуванням картка видима, коли у SelectedNode.UserData є знак -->
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <!-- Ховаємо картку, якщо вузол не обрано або знак ще не прив'язано -->
+                                        <DataTrigger Binding="{Binding SelectedNode}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedNode.UserData}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <!-- Бейдж із номером знака -->
+                                    <ColumnDefinition Width="*"/>
+                                    <!-- Назва знака -->
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Номер знака (Sign.Number) -->
+                                <Border Grid.Column="0"
+                                        Background="#DBEAFE"
+                                        CornerRadius="4"
+                                        Padding="6,2"
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding SelectedNode.UserData.Number}"
+                                               FontSize="11"
+                                               FontWeight="Bold"
+                                               Foreground="#1D4ED8"/>
+                                </Border>
+
+                                <!-- Назва знака (Sign.Name) -->
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding SelectedNode.UserData.Name}"
+                                           FontSize="13"
+                                           Foreground="#1F2937"
+                                           TextWrapping="Wrap"
+                                           VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
                     </ScrollViewer>
 
                     <!-- Нижній блок кнопок керування вузлом -->
@@ -235,10 +269,8 @@
                                 </Grid.ColumnDefinitions>
 
                                 <!-- Фіолетова кнопка переходу до деталізації вузла -->
-                                <!-- УВАГА ДЛЯ БЕКЕНДУ: після підключення команди DetailNodeCommand прибрати Click -->
                                 <Button Grid.Column="0"
                                         Content="Деталізувати"
-                                       
                                         Command="{Binding DetailNodeCommand}"
                                         Background="#B931E8"
                                         Padding="8,0"
