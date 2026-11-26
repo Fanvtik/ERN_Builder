@@ -22,6 +22,27 @@ namespace ERN_Builder.ViewModel.Signs
 		private SignEditDTO sign = new();
 
 		[ObservableProperty]
+		private SignCategory? signCategory;
+
+        [ObservableProperty]
+        private string? numberError;
+
+        [ObservableProperty]
+        private string? nameError;
+
+        [ObservableProperty]
+        private string? categoryError;
+
+        [ObservableProperty]
+        private string? numberError;
+
+        [ObservableProperty]
+        private string? nameError;
+
+        [ObservableProperty]
+        private string? categoryError;
+
+        [ObservableProperty]
 		private ObservableCollection<SignCategory> categories = new();
 		private bool IsEditMode { get; set; }
 		public bool IsSaved { get; private set; }
@@ -53,7 +74,10 @@ namespace ERN_Builder.ViewModel.Signs
 		[RelayCommand]
 		async Task SaveAsync()
 		{
-			try
+            if (!Validate())
+                return;
+
+            if (string.IsNullOrWhiteSpace(Name) || SignCategory == null)
 			{
 				var entity = _mapper.Map<Sign>(Sign);
 
@@ -69,6 +93,44 @@ namespace ERN_Builder.ViewModel.Signs
 			IsSaved = true;
 			_navigationService.NavigateTo<SignPage>();
 		}
-	}
+
+        private bool Validate()
+        {
+            // Скидаємо попередні помилки
+            NumberError = null;
+            NameError = null;
+            CategoryError = null;
+
+            bool isValid = true;
+
+            // Перевірка номера знака (має бути більше 0)
+            if (Number <= 0)
+            {
+                NumberError = "Введіть коректний номер знака (число більше 0)";
+                isValid = false;
+            }
+
+            // Перевірка назви знака
+            if (string.IsNullOrWhiteSpace(Name))
+            {
+                NameError = "Назва знака обов'язкова";
+                isValid = false;
+            }
+            else if (Name.Trim().Length > 100)
+            {
+                NameError = "Назва не може перевищувати 100 символів";
+                isValid = false;
+            }
+
+            // Перевірка категорії (підстав точну назву своєї властивості, наприклад SelectedCategory або SignCategory)
+            if (SignCategory == null)
+            {
+                CategoryError = "Оберіть категорію";
+                isValid = false;
+            }
+
+            return isValid;
+        }
+    }
 }
 

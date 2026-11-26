@@ -9,6 +9,7 @@
       Title="SignEditWindow">
 
     <Page.Resources>
+        <!-- Стиль підписів над полями вводу -->
         <Style x:Key="FieldLabel" TargetType="TextBlock">
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -16,6 +17,24 @@
             <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
 
+        <!-- Стиль повідомлень про помилки валідації (автоматично ховається, якщо текст порожній або null) -->
+        <Style x:Key="ErrorTextBlock" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#DC2626"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+            <Setter Property="Visibility" Value="Visible"/>
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </Trigger>
+                <Trigger Property="Text" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Стиль текстових полів із заокругленими кутами -->
         <Style x:Key="RoundedTextBox" TargetType="TextBox">
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Padding" Value="10,8"/>
@@ -42,6 +61,7 @@
             </Setter>
         </Style>
 
+        <!-- Основна синя кнопка -->
         <Style x:Key="PrimaryBtn" TargetType="Button">
             <Setter Property="Background" Value="#3B82F6"/>
             <Setter Property="Foreground" Value="White"/>
@@ -70,6 +90,7 @@
             </Setter>
         </Style>
 
+        <!-- Другорядна сіра кнопка -->
         <Style x:Key="SecondaryBtn" TargetType="Button" BasedOn="{StaticResource PrimaryBtn}">
             <Setter Property="Background" Value="#E2E8F0"/>
             <Setter Property="Foreground" Value="#1E293B"/>
@@ -83,6 +104,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
+        <!-- Верхня шапка сторінки -->
         <Border Grid.Row="0" Background="#CBE0FA" Padding="32,20">
             <StackPanel>
                 <TextBlock Text="Додати дорожній знак"
@@ -96,6 +118,7 @@
             </StackPanel>
         </Border>
 
+        <!-- Основна форма редагування -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <Grid Margin="32,24">
                 <Grid.ColumnDefinitions>
@@ -104,7 +127,9 @@
                     <ColumnDefinition Width="1*"/>
                 </Grid.ColumnDefinitions>
 
+                <!-- Ліва колонка: основні поля знака -->
                 <StackPanel Grid.Column="0">
+                    <!-- Рядок: Номер знака + Категорія -->
                     <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="150"/>
@@ -112,12 +137,16 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
+                        <!-- Поле "Номер знака" + повідомлення про помилку -->
                         <StackPanel Grid.Column="0">
                             <TextBlock Text="Номер знака" Style="{StaticResource FieldLabel}"/>
                             <TextBox Text="{Binding Sign.Number, UpdateSourceTrigger=PropertyChanged}"
                                      Style="{StaticResource RoundedTextBox}"/>
+                            <TextBlock Text="{Binding NumberError}"
+                                       Style="{StaticResource ErrorTextBlock}"/>
                         </StackPanel>
 
+                        <!-- Поле "Категорія" + повідомлення про помилку -->
                         <StackPanel Grid.Column="2">
                             <TextBlock Text="Категорія" Style="{StaticResource FieldLabel}"/>
                             <ComboBox ItemsSource="{Binding Categories}"
@@ -128,14 +157,21 @@
                                       FontSize="14"
                                       VerticalContentAlignment="Center"
                                       Padding="10,0"/>
+                            <TextBlock Text="{Binding CategoryError}"
+                                       Style="{StaticResource ErrorTextBlock}"/>
                         </StackPanel>
                     </Grid>
 
-                    <TextBlock Text="Назва" Style="{StaticResource FieldLabel}"/>
-                    <TextBox Text="{Binding Sign.Name, UpdateSourceTrigger=PropertyChanged}"
-                             Style="{StaticResource RoundedTextBox}"
-                             Margin="0,0,0,16"/>
+                    <!-- Поле "Назва" + повідомлення про помилку -->
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="Назва" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource RoundedTextBox}"/>
+                        <TextBlock Text="{Binding NameError}"
+                                   Style="{StaticResource ErrorTextBlock}"/>
+                    </StackPanel>
 
+                    <!-- Поле "Опис" -->
                     <TextBlock Text="Опис" Style="{StaticResource FieldLabel}"/>
                     <TextBox Text="{Binding Sign.Description, UpdateSourceTrigger=PropertyChanged}"
                              Style="{StaticResource RoundedTextBox}"
@@ -145,6 +181,7 @@
                              VerticalContentAlignment="Top"
                              Margin="0,0,0,20"/>
 
+                    <!-- Блок вибору зображення знака -->
                     <TextBlock Text="Зображення знака" Style="{StaticResource FieldLabel}"/>
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -178,6 +215,7 @@
                     </Grid>
                 </StackPanel>
 
+                <!-- Права колонка: додаткові таблички -->
                 <StackPanel Grid.Column="2">
                     <TextBlock Text="Додаткові таблички" FontSize="15" FontWeight="Bold" Foreground="#0F294A"/>
                     <TextBlock Text="Необов'язково · уточнюють дію основного знака."
@@ -193,6 +231,7 @@
             </Grid>
         </ScrollViewer>
 
+        <!-- Нижня панель кнопок -->
         <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="32,16">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                 <Button Content="+  Зберегти"
