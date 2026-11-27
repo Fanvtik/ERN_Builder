@@ -1,4 +1,5 @@
-﻿using ERN_Builder.ViewModel.Graphs;
+﻿using ERN_Builder.Service.Navigation;
+using ERN_Builder.ViewModel.Graphs;
 using Microsoft.Msagl.Drawing;
 using Microsoft.Msagl.WpfGraphControl;
 using System.ComponentModel;
@@ -6,37 +7,28 @@ using System.Windows.Controls;
 
 namespace ERN_Builder.View.Pages.Sign
 {
-	public partial class GraphPage : Page
+	public partial class GraphPage : Page,INavigationAware
 	{
-		private readonly GraphViewer _viewer;
 		private readonly GraphViewModel _viewModel;
 
 
-		public GraphPage(GraphViewModel viewModel)
+		public GraphPage(GraphViewModel vm)
 		{
 			InitializeComponent();
 
-			_viewModel = viewModel;
-			DataContext = _viewModel;
-
-			_viewer = new GraphViewer();
-			_viewer.BindToPanel(GraphContainer);
-
-			_viewer.Graph = _viewModel.Graph;
-			
-			_viewer.MouseDown += Viewer_MouseDown;
-			_viewModel.PropertyChanged += ViewModel_PropertyChanged;
-			Loaded += (_, _) => _viewModel.RefreshGraph();
+			_viewModel = vm;
+			DataContext = vm;
 		}
-
-		void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+		public async Task OnNavigateToAsync(object? param = null)
 		{
-			if (e.PropertyName == nameof(GraphViewModel.Graph))
+			int? id = param as int?;
+			if (id == null)
 			{
-				_viewer.Graph = _viewModel.Graph;
+				throw new ArgumentNullException(nameof(param));
 			}
+			await _viewModel.Load(id.Value);
 		}
-		private void Viewer_MouseDown(object sender, MsaglMouseEventArgs e)
+		/*private void Viewer_MouseDown(object sender, MsaglMouseEventArgs e)
 		{
 			if (_viewer.ObjectUnderMouseCursor is IViewerEdge viewerEdge)
 			{
@@ -71,7 +63,7 @@ namespace ERN_Builder.View.Pages.Sign
 			_viewModel.Status = $"Обрана вершина з id {_viewModel.SelectedNode.Id})";
 
 			e.Handled=true;
-		}
-		
+		}*/
+
 	}
 }
