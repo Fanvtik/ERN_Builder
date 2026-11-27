@@ -46,6 +46,8 @@ namespace ERN_Builder
 						cfg.AddProfile<SignProfile>();
 					});
 
+					services.AddTransient<ImageService>();
+
 					services.AddTransient<MainWindow>();
 					services.AddTransient<MainViewModel>();
 

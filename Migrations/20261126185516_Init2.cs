@@ -5,23 +5,22 @@
 namespace ERN_Builder.Migrations
 {
     /// <inheritdoc />
-    public partial class Init : Migration
+    public partial class Init2 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "AdditionalSigns",
+                name: "Graphes",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
-                    Name = table.Column<string>(type: "TEXT", nullable: false),
-                    Description = table.Column<string>(type: "TEXT", nullable: false)
+                    Name = table.Column<string>(type: "TEXT", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_AdditionalSigns", x => x.Id);
+                    table.PrimaryKey("PK_Graphes", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -39,6 +38,49 @@ namespace ERN_Builder.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Edges",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    Source = table.Column<string>(type: "TEXT", nullable: false),
+                    Target = table.Column<string>(type: "TEXT", nullable: false),
+                    Distance = table.Column<int>(type: "INTEGER", nullable: false),
+                    MaxFlow = table.Column<int>(type: "INTEGER", nullable: false),
+                    GraphId = table.Column<int>(type: "INTEGER", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Edges", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Edges_Graphes_GraphId",
+                        column: x => x.GraphId,
+                        principalTable: "Graphes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Nodes",
+                columns: table => new
+                {
+                    Id = table.Column<string>(type: "TEXT", nullable: false),
+                    Label = table.Column<string>(type: "TEXT", nullable: false),
+                    Address = table.Column<string>(type: "TEXT", nullable: false),
+                    GraphId = table.Column<int>(type: "INTEGER", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Nodes", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Nodes_Graphes_GraphId",
+                        column: x => x.GraphId,
+                        principalTable: "Graphes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Signs",
                 columns: table => new
                 {
@@ -47,7 +89,8 @@ namespace ERN_Builder.Migrations
                     Name = table.Column<string>(type: "TEXT", nullable: false),
                     Description = table.Column<string>(type: "TEXT", nullable: false),
                     Number = table.Column<int>(type: "INTEGER", nullable: false),
-                    CategoryId = table.Column<int>(type: "INTEGER", nullable: false)
+                    CategoryId = table.Column<int>(type: "INTEGER", nullable: false),
+                    ImagePath = table.Column<string>(type: "TEXT", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -61,23 +104,23 @@ namespace ERN_Builder.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "AdditionalSignSign",
+                name: "NodeSign",
                 columns: table => new
                 {
-                    AdditionalSignsId = table.Column<int>(type: "INTEGER", nullable: false),
+                    NodesId = table.Column<string>(type: "TEXT", nullable: false),
                     SignsId = table.Column<int>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_AdditionalSignSign", x => new { x.AdditionalSignsId, x.SignsId });
+                    table.PrimaryKey("PK_NodeSign", x => new { x.NodesId, x.SignsId });
                     table.ForeignKey(
-                        name: "FK_AdditionalSignSign_AdditionalSigns_AdditionalSignsId",
-                        column: x => x.AdditionalSignsId,
-                        principalTable: "AdditionalSigns",
+                        name: "FK_NodeSign_Nodes_NodesId",
+                        column: x => x.NodesId,
+                        principalTable: "Nodes",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_AdditionalSignSign_Signs_SignsId",
+                        name: "FK_NodeSign_Signs_SignsId",
                         column: x => x.SignsId,
                         principalTable: "Signs",
                         principalColumn: "Id",
@@ -85,8 +128,18 @@ namespace ERN_Builder.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_AdditionalSignSign_SignsId",
-                table: "AdditionalSignSign",
+                name: "IX_Edges_GraphId",
+                table: "Edges",
+                column: "GraphId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Nodes_GraphId",
+                table: "Nodes",
+                column: "GraphId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_NodeSign_SignsId",
+                table: "NodeSign",
                 column: "SignsId");
 
             migrationBuilder.CreateIndex(
@@ -99,13 +152,19 @@ namespace ERN_Builder.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "AdditionalSignSign");
+                name: "Edges");
 
             migrationBuilder.DropTable(
-                name: "AdditionalSigns");
+                name: "NodeSign");
+
+            migrationBuilder.DropTable(
+                name: "Nodes");
 
             migrationBuilder.DropTable(
                 name: "Signs");
+
+            migrationBuilder.DropTable(
+                name: "Graphes");
 
             migrationBuilder.DropTable(
                 name: "SignCategories");

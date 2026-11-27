@@ -16,30 +16,41 @@ namespace ERN_Builder.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "8.0.33");
 
-            modelBuilder.Entity("AdditionalSignSign", b =>
-                {
-                    b.Property<int>("AdditionalSignsId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("SignsId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("AdditionalSignsId", "SignsId");
-
-                    b.HasIndex("SignsId");
-
-                    b.ToTable("AdditionalSignSign");
-                });
-
-            modelBuilder.Entity("ERN_Builder.Model.AdditionalSign", b =>
+            modelBuilder.Entity("ERN_Builder.Model.Graph.Edge", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("Description")
+                    b.Property<int>("Distance")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("GraphId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MaxFlow")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Source")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<string>("Target")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GraphId");
+
+                    b.ToTable("Edges");
+                });
+
+            modelBuilder.Entity("ERN_Builder.Model.Graph.Graph", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -47,10 +58,33 @@ namespace ERN_Builder.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AdditionalSigns");
+                    b.ToTable("Graphes");
                 });
 
-            modelBuilder.Entity("ERN_Builder.Model.Sign", b =>
+            modelBuilder.Entity("ERN_Builder.Model.Graph.Node", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("GraphId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GraphId");
+
+                    b.ToTable("Nodes");
+                });
+
+            modelBuilder.Entity("ERN_Builder.Model.Sign.Sign", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -61,6 +95,9 @@ namespace ERN_Builder.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ImagePath")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
@@ -77,7 +114,7 @@ namespace ERN_Builder.Migrations
                     b.ToTable("Signs");
                 });
 
-            modelBuilder.Entity("ERN_Builder.Model.SignCategory", b =>
+            modelBuilder.Entity("ERN_Builder.Model.Sign.SignCategory", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -95,30 +132,74 @@ namespace ERN_Builder.Migrations
                     b.ToTable("SignCategories");
                 });
 
-            modelBuilder.Entity("AdditionalSignSign", b =>
+            modelBuilder.Entity("NodeSign", b =>
                 {
-                    b.HasOne("ERN_Builder.Model.AdditionalSign", null)
-                        .WithMany()
-                        .HasForeignKey("AdditionalSignsId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<string>("NodesId")
+                        .HasColumnType("TEXT");
 
-                    b.HasOne("ERN_Builder.Model.Sign", null)
-                        .WithMany()
-                        .HasForeignKey("SignsId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<int>("SignsId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("NodesId", "SignsId");
+
+                    b.HasIndex("SignsId");
+
+                    b.ToTable("NodeSign");
                 });
 
-            modelBuilder.Entity("ERN_Builder.Model.Sign", b =>
+            modelBuilder.Entity("ERN_Builder.Model.Graph.Edge", b =>
                 {
-                    b.HasOne("ERN_Builder.Model.SignCategory", "Category")
+                    b.HasOne("ERN_Builder.Model.Graph.Graph", "Graph")
+                        .WithMany("Edges")
+                        .HasForeignKey("GraphId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Graph");
+                });
+
+            modelBuilder.Entity("ERN_Builder.Model.Graph.Node", b =>
+                {
+                    b.HasOne("ERN_Builder.Model.Graph.Graph", "Graph")
+                        .WithMany("Nodes")
+                        .HasForeignKey("GraphId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Graph");
+                });
+
+            modelBuilder.Entity("ERN_Builder.Model.Sign.Sign", b =>
+                {
+                    b.HasOne("ERN_Builder.Model.Sign.SignCategory", "Category")
                         .WithMany()
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("NodeSign", b =>
+                {
+                    b.HasOne("ERN_Builder.Model.Graph.Node", null)
+                        .WithMany()
+                        .HasForeignKey("NodesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ERN_Builder.Model.Sign.Sign", null)
+                        .WithMany()
+                        .HasForeignKey("SignsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ERN_Builder.Model.Graph.Graph", b =>
+                {
+                    b.Navigation("Edges");
+
+                    b.Navigation("Nodes");
                 });
 #pragma warning restore 612, 618
         }
