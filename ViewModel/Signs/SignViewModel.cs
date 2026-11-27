@@ -44,33 +44,36 @@ namespace ERN_Builder.ViewModel
 		[RelayCommand]
 		private async Task DeleteSignAsync()
 		{
-			if (Selected is null)
-				return;
+            if (Selected is null)
+                return;
 
-			var result = MessageBox.Show(
-				"Удалить выбранный знак?",
-				"Подтверждение",
-				MessageBoxButton.YesNo,
-				MessageBoxImage.Question);
+            var result = MessageBox.Show(
+                "Видалити вибраний знак?",
+                "Підтвердження",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
 
-			if (result != MessageBoxResult.Yes)
-				return;
+            if (result != MessageBoxResult.Yes)
+                return;
 
-			try
-			{
-				await _service.DeleteAsync(Selected.Id);
-				Signs.Remove(Selected);
-				Selected = null;
-			}
-			catch (Exception ex)
-			{
-				MessageBox.Show(ex.Message, "Ошибка удаления");
-			}
-		}
+            try
+            {
+                await _service.DeleteAsync(Selected.Id);
+                Signs.Remove(Selected);
+                Selected = null;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Помилка видалення");
+            }
+        }
 		[RelayCommand] 
 		void GoToEdit()
 		{
-			_navigationService.NavigateTo<SignEditPage>(Selected.Id);
-		}
+            if (Selected is null)
+                return;
+
+            _navigationService.NavigateTo<SignEditPage>(Selected.Id);
+        }
 	}
 }

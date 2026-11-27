@@ -8,7 +8,7 @@
       Background="#E5E7EB"
       Title="SignPage">
     <Page.Resources>
-        <!-- Стиль основних кнопок дій (Додати, Оновити, Видалити) -->
+        <!-- Стиль основних кнопок дій (Додати, Оновити, Видалити, Редагувати) -->
         <Style x:Key="ActionButtonStyle" TargetType="Button">
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontSize" Value="14"/>
@@ -38,6 +38,21 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+
+        <!-- Стиль кнопок, які активні лише коли вибрано рядок (Selected != null) -->
+        <Style x:Key="SelectionActionButtonStyle" TargetType="Button" BasedOn="{StaticResource ActionButtonStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Selected}" Value="{x:Null}">
+                    <Setter Property="IsEnabled" Value="False"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Стиль тексту в комірках із перенесенням рядків -->
+        <Style x:Key="WrappedCellText" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
         <!-- Стиль заголовків колонок таблиці -->
@@ -93,11 +108,8 @@
     <Grid Margin="36,30">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <!-- Заголовок -->
             <RowDefinition Height="Auto"/>
-            <!-- Панель кнопок -->
             <RowDefinition Height="*"/>
-            <!-- Таблиця -->
         </Grid.RowDefinitions>
 
         <!-- Заголовок сторінки -->
@@ -124,33 +136,16 @@
                     Style="{StaticResource ActionButtonStyle}"
                     Margin="0,0,14,0"/>
 
-            <!-- Кнопка автоматично вимикається, якщо рядок не вибрано (Selected == null) -->
             <Button Content="Видалити"
                     Command="{Binding DeleteSignCommand}"
-                    Background="#EF4444">
-                <Button.Style>
-                    <Style TargetType="Button" BasedOn="{StaticResource ActionButtonStyle}">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Selected}" Value="{x:Null}">
-                                <Setter Property="IsEnabled" Value="False"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Button.Style>
-            </Button>
+                    Background="#EF4444"
+                    Style="{StaticResource SelectionActionButtonStyle}"
+                    Margin="0,0,14,0"/>
+
             <Button Content="Редагувати"
-         Command="{Binding GoToEditCommand}"
-         Background="#EF6666">
-                <Button.Style>
-                    <Style TargetType="Button" BasedOn="{StaticResource ActionButtonStyle}">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Selected}" Value="{x:Null}">
-                                <Setter Property="IsEnabled" Value="False"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Button.Style>
-            </Button>
+                    Command="{Binding GoToEditCommand}"
+                    Background="#F59E0B"
+                    Style="{StaticResource SelectionActionButtonStyle}"/>
         </StackPanel>
 
         <!-- Біла картка з таблицею знаків -->
@@ -175,11 +170,20 @@
                       RowStyle="{StaticResource ModernRow}">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="70"/>
-                    <DataGridTextColumn Header="Номер" Binding="{Binding Number}" Width="100"/>
-                    <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="240"/>
-                    <!-- Прив'язка до Category.Name з моделі Sign (у SignService треба додати .Include(s => s.Category)) -->
+
+                    <!-- Повний номер знака (склеює CategoryId та Number через крапку, наприклад: 2.3) -->
+                    <DataGridTextColumn Header="Номер" Width="100">
+                        <DataGridTextColumn.Binding>
+                            <MultiBinding StringFormat="{}{0}.{1}">
+                                <Binding Path="CategoryId"/>
+                                <Binding Path="Number"/>
+                            </MultiBinding>
+                        </DataGridTextColumn.Binding>
+                    </DataGridTextColumn>
+
+                    <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="240" ElementStyle="{StaticResource WrappedCellText}"/>
                     <DataGridTextColumn Header="Категорія" Binding="{Binding Category.Name}" Width="180"/>
-                    <DataGridTextColumn Header="Опис" Binding="{Binding Description}" Width="*"/>
+                    <DataGridTextColumn Header="Опис" Binding="{Binding Description}" Width="*" ElementStyle="{StaticResource WrappedCellText}"/>
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

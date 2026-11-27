@@ -3,33 +3,32 @@ using CommunityToolkit.Mvvm.Input;
 using ERN_Builder.Model;
 using ERN_Builder.Service;
 using ERN_Builder.View.Pages.Sign;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 
 namespace ERN_Builder.ViewModel.SignCategories
 {
     public partial class SignCategoriesViewModel : ObservableObject
     {
         private readonly INavigationService _navigationService;
-        // поле
         private readonly SignCategoryService _signCategoryService;
 
         [ObservableProperty]
         private ObservableCollection<SignCategory> categories = new();
 
-        // через DI
+        // Вибрана категорія в таблиці
+        [ObservableProperty]
+        [NotifyCanExecuteChangedFor(nameof(DeleteCategoryCommand))]
+        private SignCategory? selected;
+
         public SignCategoriesViewModel(SignCategoryService service, INavigationService navigationService)
         {
             _signCategoryService = service;
             _navigationService = navigationService;
         }
 
+        private bool HasSelected() => Selected is not null;
 
         [RelayCommand]
         private async Task LoadAsync()
@@ -37,19 +36,47 @@ namespace ERN_Builder.ViewModel.SignCategories
             try
             {
                 var items = await _signCategoryService.GetAllAsync();
-                Categories = new(items);
+                Categories = new ObservableCollection<SignCategory>(items);
+                Selected = null;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Ошибка загрузки");
+                MessageBox.Show(ex.Message, "Помилка завантаження");
             }
         }
 
         [RelayCommand]
-        private async Task GoToAdd()
+        private void GoToAdd()
         {
             _navigationService.NavigateTo<CategoryEditPage>();
-            
+        }
+
+        // Команда видалення вибраної категорії
+        [RelayCommand(CanExecute = nameof(HasSelected))]
+        private async Task DeleteCategoryAsync()
+        {
+            if (Selected is null)
+                return;
+
+            var result = MessageBox.Show(
+                $"Видалити категорію «{Selected.Name}»?",
+                "Підтвердження",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (result != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                await _signCategoryService.DeleteAsync(Selected.Id);
+                Categories.Remove(Selected);
+                Selected = null;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Помилка видалення");
+            }
         }
     }
 }

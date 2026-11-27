@@ -15,9 +15,9 @@ namespace ERN_Builder.View.Pages
     {
         public SignPage(SignViewModel vm)
         {
-            DataContext = vm;
             InitializeComponent();
-            Loaded += async (_,_) => await vm.LoadCommand.ExecuteAsync(null);
+            DataContext = vm;
+            Loaded += async (_, _) => await vm.LoadCommand.ExecuteAsync(null);
         }
     }
 }

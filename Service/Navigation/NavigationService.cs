@@ -21,10 +21,22 @@ namespace ERN_Builder.Service
 			if (_frame == null) throw new InvalidOperationException("A frame is uninitialized");
 			var page = _serviceProvider.GetRequiredService<T>();
 				_frame.Navigate(page);
-			if (page is INavigationAware nv)
-			{
-				nv.OnNavigateToAsync(param);
-			}
-		}
-	}
+            if (page is INavigationAware nv)
+            {
+                _ = RunNavigationAsync(nv, param);
+            }
+        }
+
+        private static async Task RunNavigationAsync(INavigationAware nv, object? param)
+        {
+            try
+            {
+                await nv.OnNavigateToAsync(param);
+            }
+            catch (Exception ex)
+            {
+                System.Windows.MessageBox.Show(ex.ToString(), "Помилка переходу");
+            }
+        }
+    }
 }

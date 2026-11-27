@@ -139,25 +139,12 @@
                     <!-- Назва категорії + лічильник символів -->
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="Назва категорії" Style="{StaticResource FieldLabel}"/>
-                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox Text="{Binding CategoryName, UpdateSourceTrigger=PropertyChanged}"
                                  MaxLength="50"
                                  Style="{StaticResource RoundedTextBox}"/>
-                        <Grid Margin="2,4,2,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0"
-                                       Text="{Binding NameError}"
-                                       d:Text="Скоротіть назву до 50 символів."
-                                       FontSize="11"
-                                       Foreground="#DC2626"/>
-                            <TextBlock Grid.Column="1"
-                                       Text="{Binding NameLengthCounter}"
-                                       d:Text="0 / 50"
-                                       FontSize="11"
-                                       Foreground="#DC2626"/>
-                        </Grid>
+                        <TextBlock Text="{Binding NameError}"
+                                   d:Text="Введіть назву категорії."
+                                   Style="{StaticResource ErrorText}"/>
                     </StackPanel>
                 </Grid>
 
