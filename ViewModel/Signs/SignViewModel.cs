@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using ERN_Builder.Model;
+using ERN_Builder.Model.Sign;
 using ERN_Builder.Service;
 using ERN_Builder.View.Pages.Sign;
 using System.Collections.ObjectModel;
@@ -8,15 +8,15 @@ using System.Windows;
 
 namespace ERN_Builder.ViewModel
 {
-	public partial class SignViewModel : ObservableObject
+    public partial class SignViewModel : ObservableObject
 	{
 		private readonly SignService _service;
 		private readonly INavigationService _navigationService;
 
 		[ObservableProperty]
-		private ObservableCollection<Model.Sign> signs = new();
+		private ObservableCollection<Sign> signs = new();
 		[ObservableProperty]
-		private Model.Sign selected;
+		private Sign selected;
 
 		public SignViewModel(SignService service, INavigationService navigationService)
 		{

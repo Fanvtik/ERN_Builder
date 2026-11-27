@@ -21,7 +21,9 @@ namespace ERN_Builder.DTO.Sign
 		[ObservableProperty]
 		private string fullNumber = "";
 
-		[ObservableProperty]
+        [ObservableProperty]
 		private int categoryId;
+		[ObservableProperty]
+		private string selectedImagePath="";
 	}
 }

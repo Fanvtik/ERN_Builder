@@ -2,21 +2,24 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ERN_Builder.DTO.Sign;
-using ERN_Builder.Model;
+using ERN_Builder.Model.Sign;
 using ERN_Builder.Service;
 using ERN_Builder.View.Pages;
+using Microsoft.Win32;
 using System.Collections.ObjectModel;
 using System.Text.RegularExpressions;
 using System.Windows;
 
 namespace ERN_Builder.ViewModel.Signs
 {
-    public partial class SignEditViewModel : ObservableObject
-    {
-        private readonly SignService _signService;
-        private readonly SignCategoryService _signCategoryService;
-        private readonly INavigationService _navigationService;
-        private readonly IMapper _mapper;
+	public partial class SignEditViewModel : ObservableObject
+	{
+		readonly SignService _signService;
+		readonly SignCategoryService _signCategoryService;
+		readonly ImageService _imageService;
+		readonly INavigationService _navigationService;
+		readonly IMapper _mapper;
+		int? orginalId;
 
         // DTO поточного знака, прив'язане до полів форми
         [ObservableProperty]
@@ -39,40 +42,39 @@ namespace ERN_Builder.ViewModel.Signs
         private bool IsEditMode { get; set; }
         public bool IsSaved { get; private set; }
 
-        public SignEditViewModel(
-            SignService signService,
-            SignCategoryService signCategoryService,
-            INavigationService navigationService,
-            IMapper mapper)
-        {
-            _signService = signService;
-            _signCategoryService = signCategoryService;
-            _navigationService = navigationService;
-            _mapper = mapper;
-        }
-
-        // Ініціалізація сторінки (завантаження категорій та даних знака при редагуванні)
-        public async Task InitAsync(int? id = null)
-        {
-            var cat = await _signCategoryService.GetAllAsync();
-            Categories = new(cat);
-
-            if (id != null)
-            {
-                IsEditMode = true;
-                var existing = await _signService.GetByIdAsync(id.Value);
-                if (existing == null)
-                {
-                    MessageBox.Show("Знак не знайдено");
-                    return;
-                }
-
-                Sign = _mapper.Map<SignEditDTO>(existing);
-
-                // Вручну формуємо FullNumber для відображення у формі (наприклад: "2.3")
+		public SignEditViewModel(SignService signService,
+								SignCategoryService signCategoryService,
+								ImageService imageService,
+								INavigationService navigationService,
+								IMapper mapper)
+		{
+			_signService = signService;
+			_signCategoryService = signCategoryService;
+			_imageService = imageService;
+			_navigationService = navigationService;
+			_mapper = mapper;
+		}
+		public async Task InitAsync(int? id = null)
+		{
+			var cat = await _signCategoryService.GetAllAsync();
+			Categories = new(cat);
+			if (id != null)
+			{
+				IsEditMode = true;
+				var entity = await _signService.GetByIdAsync(id.Value);
+				if (entity == null)
+				{
+					MessageBox.Show("Знак не знайдено");
+					return;
+				}
+				Sign = _mapper.Map<SignEditDTO>(entity);
+				if (string.IsNullOrEmpty(entity.ImagePath))
+					return;
+				Sign.SelectedImagePath = _imageService.GetImagePath(entity.ImagePath)!;
+                 // Вручну формуємо FullNumber для відображення у формі (наприклад: "2.3")
                 Sign.FullNumber = $"{existing.CategoryId}.{existing.Number}";
-            }
-        }
+			}
+		}
 
         // Збереження нового або відредагованого знака
         [RelayCommand]
@@ -92,7 +94,7 @@ namespace ERN_Builder.ViewModel.Signs
                 {
                     entity.Number = parsedNumber;
                 }
-
+                entity.ImagePath=_imageService.SaveImage(Sign.SelectedImagePath,Sign.Id);
                 if (IsEditMode)
                     await _signService.UpdateAsync(entity);
                 else
@@ -152,4 +154,3 @@ namespace ERN_Builder.ViewModel.Signs
         }
     }
 }
-

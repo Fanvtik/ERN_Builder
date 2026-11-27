@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ERN_Builder.Service;
+using ERN_Builder.Service.Graph;
 using ERN_Builder.View.Pages;
 using ERN_Builder.View.Pages.Sign;
 
@@ -9,9 +10,12 @@ namespace ERN_Builder.VM
 	public partial class MainViewModel : ObservableObject
 	{
 		private readonly INavigationService _navigationService;
-		public MainViewModel(INavigationService navigationService)
+		//temp
+		readonly GraphService _graphService;
+		public MainViewModel(INavigationService navigationService,GraphService graphService)
 		{
 			_navigationService = navigationService;
+			_graphService = graphService;
 		}
 
 		[RelayCommand]
@@ -21,13 +25,18 @@ namespace ERN_Builder.VM
 			_navigationService.NavigateTo<SignPage>();
 		}
 		[RelayCommand]
-		private void GraphClick()
+		private async Task GraphClick()
 		{
-			_navigationService.NavigateTo<GraphPage>();
+			//Заглушка
+			var graphs = await _graphService.GetAllAsync();
+			var graph = graphs.FirstOrDefault();
+			_navigationService.NavigateTo<GraphPage>(graph.Id);
 		}
 		[RelayCommand]
 		private void CategoriesClick()
 		{
+		
+		
 			_navigationService.NavigateTo<CategoryPage>();
 		}
     }

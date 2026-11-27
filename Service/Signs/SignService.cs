@@ -1,10 +1,10 @@
 ﻿using AutoMapper;
 using ERN_Builder.Data;
-using ERN_Builder.Model;
+using ERN_Builder.Model.Sign;
 using Microsoft.EntityFrameworkCore;
 namespace ERN_Builder.Service
 {
-	public class SignService
+    public class SignService
 	{
 		private readonly DBContext _context;
 		readonly IMapper _mapper;
