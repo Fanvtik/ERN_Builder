@@ -7,7 +7,9 @@ using ERN_Builder.Service;
 using ERN_Builder.View.Pages;
 using Microsoft.Win32;
 using System.Collections.ObjectModel;
+using System.Text.RegularExpressions;
 using System.Windows;
+
 namespace ERN_Builder.ViewModel.Signs
 {
 	public partial class SignEditViewModel : ObservableObject
@@ -95,3 +97,7 @@ namespace ERN_Builder.ViewModel.Signs
 	}
 }
 
+            return isValid;
+        }
+    }
+}
