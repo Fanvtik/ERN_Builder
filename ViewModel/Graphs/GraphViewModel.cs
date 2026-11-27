@@ -6,6 +6,7 @@ using ERN_Builder.Model.Sign;
 using System.Web;
 using ERN_Builder.DTO.Graph;
 using AutoMapper;
+using ERN_Builder.Model.Graph;
 
 namespace ERN_Builder.ViewModel.Graphs
 {
@@ -16,9 +17,12 @@ namespace ERN_Builder.ViewModel.Graphs
 		int _nodeCounter = 0;
 
 		[ObservableProperty]
-		GraphDTO graphDTO;
+		private Microsoft.Msagl.Drawing.Graph graphContainer = new("Graph");
 		[ObservableProperty]
-		Node selectedNode;
+		Model.Graph.Graph graph;
+
+		[ObservableProperty]
+		Microsoft.Msagl.Drawing.Node? selectedNode;
 
 		[ObservableProperty]
 		private string status = "Граф пуст";
@@ -30,18 +34,21 @@ namespace ERN_Builder.ViewModel.Graphs
 			_service = service;
 			_mapper= mapper;
 		}
+		void RefreshGraph()
+		{
+			GraphContainer = GraphDrawingFactory.Create(Graph);
+		}
 		[RelayCommand]
 		public async Task Load(int id)
 		{
 			var graph = await _service.GetByIdAsync(id);
 			if (graph == null) { throw new Exception("Graph was not Found"); }
-
-			GraphDTO = _mapper.Map<GraphDTO>(graph);
-			GraphDTO.Graph=GraphDrawingFactory.Create(graph);
+			
+			RefreshGraph();
 
 			Status = "Граф завантажено";
 		}
-		/*[RelayCommand]
+		[RelayCommand]
 		private void AddEdge(string[] nodes)
 		{
 			string sourceId = nodes[0];
@@ -55,11 +62,11 @@ namespace ERN_Builder.ViewModel.Graphs
 				return;
 			}
 
-			if (!_graphModel.Nodes.Any(n => n.Id == sourceId) ||
-				!_graphModel.Nodes.Any(n => n.Id == targetId))
+			if (!Graph.Nodes.Any(n => n.Id == sourceId) ||
+				!Graph.Nodes.Any(n => n.Id == targetId))
 				return;
 
-			bool exists = _graphModel.Edges.Any(e =>
+			bool exists = Graph.Edges.Any(e =>
 				(e.Source == sourceId && e.Target == targetId) ||
 				(e.Source == targetId && e.Target == sourceId));
 
@@ -71,9 +78,9 @@ namespace ERN_Builder.ViewModel.Graphs
 
 			AddEdgeInternal(sourceId, targetId);
 			RefreshGraph();
-
 			Status = $"Добавлено ребро: {sourceId} → {targetId}";
 		}
+		
 		[RelayCommand]
 		private void RemoveSelectedEdge(string[] nodes)
 		{
@@ -83,7 +90,7 @@ namespace ERN_Builder.ViewModel.Graphs
 			if (sourceId == null || targetId == null)
 				return;
 
-			_graphModel.Edges.RemoveAll(e =>
+			Graph.Edges.RemoveAll(e =>
 				(e.Source == sourceId && e.Target == targetId) ||
 				(e.Source == targetId && e.Target == sourceId));
 
@@ -91,12 +98,12 @@ namespace ERN_Builder.ViewModel.Graphs
 
 			Status = $"Ребро {sourceId} — {targetId} удалено";
 		}
-
+		
 		[RelayCommand]
 		private void ClearGraph()
 		{
-			_graphModel.Nodes.Clear();
-			_graphModel.Edges.Clear();
+			Graph.Nodes.Clear();
+			Graph.Edges.Clear();
 
 			_nodeCounter = 0;
 
@@ -106,36 +113,39 @@ namespace ERN_Builder.ViewModel.Graphs
 		}
 		private void AddNodeInternal(string id)
 		{
-			_graphModel.Nodes.Add(new Model.Graph.Node
+			Graph.Nodes.Add(new Model.Graph.Node
 			{
 				Id = id,
 				Label = id
 			});
+			RefreshGraph();
 		}
 		private void RemoveNode(string id)
 		{
-			_graphModel.Nodes.RemoveAll(n => n.Id == id);
+			Graph.Nodes.RemoveAll(n => n.Id == id);
 
-			_graphModel.Edges.RemoveAll(e =>
+			Graph.Edges.RemoveAll(e =>
 				e.Source == id || e.Target == id);
+			RefreshGraph();
 		}
 		private void AddEdgeInternal(string source, string target)
 		{
 			// Не допускаем дубликаты рёбер
-			bool exists = _graphModel.Edges.Any(e =>
+			bool exists = Graph.Edges.Any(e =>
 				e.Source == source && e.Target == target);
 
-			if (!exists)
-			{
-				_graphModel.Edges.Add(new Model.Graph.Edge
+			if (!exists) return;
+			
+				Graph.Edges.Add(new Model.Graph.Edge
 				{
 					Source = source,
 					Target = target
 				});
-			}
+			RefreshGraph();
+			
 		}
 
-		/*
+		
 		[RelayCommand]
 		void AddToSelectedKnot()
 		{
@@ -251,14 +261,14 @@ namespace ERN_Builder.ViewModel.Graphs
 
 			// Зберігаємо короткий номер знака у підпис моделі вершини (щоб не роздувати коло)
 			// та зберігаємо повний об'єкт Sign у SelectedNode.UserData для списку правої панелі
-			var nodeModel = _graphModel.Nodes.FirstOrDefault(n => n.Id == SelectedNode.Id);
+			var nodeModel = Graph.Nodes.FirstOrDefault(n => n.Id == SelectedNode.Id);
 			if (nodeModel != null)
 			{
 				nodeModel.Label = $"{nodeModel.Id}\n№{selectedSign.Number}";
 				RefreshGraph();
 
 				// Знаходимо оновлену вершину MSAGL та прикріплюємо до неї обраний знак
-				var updatedNode = Graph.FindNode(nodeModel.Id);
+				var updatedNode = GraphContainer.FindNode(nodeModel.Id);
 				if (updatedNode != null)
 				{
 					updatedNode.UserData = selectedSign;
@@ -269,7 +279,6 @@ namespace ERN_Builder.ViewModel.Graphs
 			// Оновлюємо текст статусу на правій панелі
 			Status = $"До вершини {SelectedNode?.Id} прив'язано знак \"{selectedSign.Name}\"";
 		}
-	*/
 	}
 
 }
