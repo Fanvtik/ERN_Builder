@@ -125,32 +125,31 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Номер категорії (прив'язка до Number з SignCategory) -->
+                    <!-- Номер категорії -->
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="Номер категорії" Style="{StaticResource FieldLabel}"/>
-                        <TextBox Text="{Binding Number, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox Text="{Binding Category.Number, UpdateSourceTrigger=PropertyChanged}"
                                  Style="{StaticResource RoundedTextBox}"/>
-                        <!-- d:Text видно лише в дизайнері Visual Studio; під час запуску текст береться з ViewModel -->
-                        <TextBlock Text="{Binding NumberError}"
+                        <TextBlock Text="{Binding Category.NumberError}"
                                    d:Text="Введіть номер категорії."
                                    Style="{StaticResource ErrorText}"/>
                     </StackPanel>
 
-                    <!-- Назва категорії + лічильник символів -->
+                    <!-- Назва категорії -->
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="Назва категорії" Style="{StaticResource FieldLabel}"/>
-                        <TextBox Text="{Binding CategoryName, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox Text="{Binding Category.Name, UpdateSourceTrigger=PropertyChanged}"
                                  MaxLength="50"
                                  Style="{StaticResource RoundedTextBox}"/>
-                        <TextBlock Text="{Binding NameError}"
+                        <TextBlock Text="{Binding Category.NameError}"
                                    d:Text="Введіть назву категорії."
                                    Style="{StaticResource ErrorText}"/>
                     </StackPanel>
                 </Grid>
 
-                <!-- Опис (заготовка; у поточній моделі SignCategory цього поля ще немає) -->
+                <!-- Опис -->
                 <TextBlock Text="Опис" Style="{StaticResource FieldLabel}"/>
-                <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
+                <TextBox Text="{Binding Category.Description, UpdateSourceTrigger=PropertyChanged}"
                          Style="{StaticResource RoundedTextBox}"
                          Height="110"
                          AcceptsReturn="True"
@@ -164,20 +163,18 @@
                 BorderThickness="0,1,0,0" Padding="32,16">
             <StackPanel>
                 <StackPanel Orientation="Horizontal">
-                    <!-- Збереження (команду SaveCommand має реалізувати бекенд) -->
                     <Button Content="+  Додати категорію"
                             Command="{Binding SaveCommand}"
                             Style="{StaticResource PrimaryBtn}"
                             Margin="0,0,12,0"/>
 
-                    <!-- Повернення на попередню сторінку всередині Frame без C#-коду -->
                     <Button Content="Скасувати"
                             Command="NavigationCommands.BrowseBack"
                             Style="{StaticResource SecondaryBtn}"/>
                 </StackPanel>
 
                 <!-- Загальна помилка форми -->
-                <TextBlock Text="{Binding FormError}"
+                <TextBlock Text="{Binding Category.FormError}"
                            d:Text="Виправте помилки та спробуйте ще раз."
                            Style="{StaticResource ErrorText}"
                            Margin="0,8,0,0"/>

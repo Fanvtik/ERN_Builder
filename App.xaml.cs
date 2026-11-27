@@ -14,6 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System.IO;
 using System.Windows;
+using ERN_Builder.View.Pages.Graph;
 
 
 namespace ERN_Builder
@@ -70,6 +71,10 @@ namespace ERN_Builder
                     services.AddTransient<SignCategoryService>();
 
                     services.AddTransient<CategoryEditPage>();
+                    services.AddTransient<CategoryEditViewModel>();
+
+                    services.AddTransient<GraphListPage>();
+                    services.AddTransient<GraphListViewModel>();
 
                 })
 				.Build();

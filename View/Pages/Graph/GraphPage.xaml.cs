@@ -28,42 +28,43 @@ namespace ERN_Builder.View.Pages.Sign
 			}
 			await _viewModel.Load(id.Value);
 		}
-		/*private void Viewer_MouseDown(object sender, MsaglMouseEventArgs e)
-		{
-			if (_viewer.ObjectUnderMouseCursor is IViewerEdge viewerEdge)
-			{
-				
-				var edge = viewerEdge.Edge;
 
-				string source = edge.Source;
-				string target = edge.Target;
+        /*private void Viewer_MouseDown(object sender, MsaglMouseEventArgs e)
+{
+    if (_viewer.ObjectUnderMouseCursor is IViewerEdge viewerEdge)
+    {
 
-				_viewModel.RemoveSelectedEdgeCommand.Execute(
-					new[] { source, target });
+        var edge = viewerEdge.Edge;
 
-			}
-			if (_viewer.ObjectUnderMouseCursor is IViewerNode viewerNode)
-			{
-				var current = viewerNode.Node;
-				var previous = _viewModel.SelectedNode;
+        string source = edge.Source;
+        string target = edge.Target;
+
+        _viewModel.RemoveSelectedEdgeCommand.Execute(
+            new[] { source, target });
+
+    }
+    if (_viewer.ObjectUnderMouseCursor is IViewerNode viewerNode)
+    {
+        var current = viewerNode.Node;
+        var previous = _viewModel.SelectedNode;
 
 
-				if (previous != null && _viewModel.IsCreateEdgeMode)
-				{
-					_viewModel.AddEdgeCommand.Execute(new[] {previous.Id,current.Id});
-				}
-				_viewModel.SelectedNode = current;
-				
-			}
-			else
-			{
-				_viewModel.SelectedNode = null;
+        if (previous != null && _viewModel.IsCreateEdgeMode)
+        {
+            _viewModel.AddEdgeCommand.Execute(new[] {previous.Id,current.Id});
+        }
+        _viewModel.SelectedNode = current;
 
-			}
-			_viewModel.Status = $"Обрана вершина з id {_viewModel.SelectedNode.Id})";
+    }
+    else
+    {
+        _viewModel.SelectedNode = null;
 
-			e.Handled=true;
-		}*/
+    }
+    _viewModel.Status = $"Обрана вершина з id {_viewModel.SelectedNode.Id})";
 
-	}
+    e.Handled=true;
+}*/
+
+    }
 }

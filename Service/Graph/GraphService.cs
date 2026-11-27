@@ -28,7 +28,7 @@ namespace ERN_Builder.Service.Graph
 			_context.Graphes.Add(graph);
 			await _context.SaveChangesAsync();
 		}
-		/*public async Task UpdateAsync(Sign updatedSign)
+		public async Task UpdateAsync(Sign updatedSign)
 		{
 			var sign = await _context.Signs
 		.FirstOrDefaultAsync(s => s.Id == updatedSign.Id);
@@ -39,17 +39,16 @@ namespace ERN_Builder.Service.Graph
 			_mapper.Map(updatedSign, sign);
 			await _context.SaveChangesAsync();
 		}
-		public async Task DeleteAsync(int id)
-		{
-			var sign = await _context.Signs
-				.FindAsync(id);
+        public async Task DeleteAsync(int id)
+        {
+            var graph = await _context.Graphes.FindAsync(id);
 
-			if (sign is null)
-				throw new NullReferenceException(nameof(sign));
+            if (graph is null)
+                throw new NullReferenceException(nameof(graph));
 
-			_context.Signs.Remove(sign);
-			await _context.SaveChangesAsync();
-		}
-	*/
-	}
+            _context.Graphes.Remove(graph);
+            await _context.SaveChangesAsync();
+        }
+
+    }
 }

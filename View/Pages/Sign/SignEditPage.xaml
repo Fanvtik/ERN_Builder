@@ -61,6 +61,28 @@
             </Setter>
         </Style>
 
+        <!-- Текстове поле номера знака (заокруглене лише справа, щоб стикуватися з префіксом) -->
+        <Style x:Key="RightRoundedTextBox" TargetType="TextBox" BasedOn="{StaticResource RoundedTextBox}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="0,8,8,0">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="2" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#3B82F6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Основна синя кнопка -->
         <Style x:Key="PrimaryBtn" TargetType="Button">
             <Setter Property="Background" Value="#3B82F6"/>
@@ -132,32 +154,56 @@
                     <!-- Рядок: Номер знака + Категорія -->
                     <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="160"/>
                             <ColumnDefinition Width="16"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <!-- Поле "Номер знака" + повідомлення про помилку -->
+                        <!-- Поле "Номер знака" з автоматичним префіксом від обраної категорії -->
                         <StackPanel Grid.Column="0">
                             <TextBlock Text="Номер знака" Style="{StaticResource FieldLabel}"/>
-                            <TextBox Text="{Binding Sign.FullNumber, UpdateSourceTrigger=PropertyChanged}"
-                                     Style="{StaticResource RoundedTextBox}"/>
-                            <TextBlock Text="{Binding NumberError}"
+                            <Grid Height="38">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Префікс: номер обраної категорії + крапка -->
+                                <Border Grid.Column="0"
+                                        Background="#E2E8F0"
+                                        BorderBrush="#CBD5E1"
+                                        BorderThickness="1,1,0,1"
+                                        CornerRadius="8,0,0,8"
+                                        Padding="10,0">
+                                    <TextBlock Text="{Binding SelectedItem.Number, ElementName=CategoryComboBox, StringFormat='{}{0}.', TargetNullValue='?.', FallbackValue='?.'}"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               Foreground="#1E293B"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+
+                                <!-- Друга частина номера знака (прив'язка до Sign.FullNumber у ViewModel) -->
+                                <TextBox Grid.Column="1"
+                                         Text="{Binding Sign.FullNumber, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource RightRoundedTextBox}"/>
+                            </Grid>
+                            <TextBlock Text="{Binding Sign.NumberError}"
                                        Style="{StaticResource ErrorTextBlock}"/>
                         </StackPanel>
 
                         <!-- Поле "Категорія" + повідомлення про помилку -->
                         <StackPanel Grid.Column="2">
                             <TextBlock Text="Категорія" Style="{StaticResource FieldLabel}"/>
-                            <ComboBox ItemsSource="{Binding Categories}"
-                                      SelectedValue="{Binding Sign.CategoryId,Mode=TwoWay}"
+                            <ComboBox x:Name="CategoryComboBox"
+                                      ItemsSource="{Binding Categories}"
+                                      SelectedValue="{Binding Sign.CategoryId, Mode=TwoWay}"
                                       SelectedValuePath="Id"
                                       DisplayMemberPath="Name"
                                       Height="38"
                                       FontSize="14"
                                       VerticalContentAlignment="Center"
                                       Padding="10,0"/>
-                            <TextBlock Text="{Binding CategoryError}"
+                            <TextBlock Text="{Binding Sign.CategoryError}"
                                        Style="{StaticResource ErrorTextBlock}"/>
                         </StackPanel>
                     </Grid>
@@ -167,7 +213,7 @@
                         <TextBlock Text="Назва" Style="{StaticResource FieldLabel}"/>
                         <TextBox Text="{Binding Sign.Name, UpdateSourceTrigger=PropertyChanged}"
                                  Style="{StaticResource RoundedTextBox}"/>
-                        <TextBlock Text="{Binding NameError}"
+                        <TextBlock Text="{Binding Sign.NameError}"
                                    Style="{StaticResource ErrorTextBlock}"/>
                     </StackPanel>
 
@@ -216,7 +262,7 @@
                 </StackPanel>
 
                 <!-- Права колонка: додаткові таблички -->
-                <StackPanel Grid.Column="2">
+                <!--<StackPanel Grid.Column="2">
                     <TextBlock Text="Додаткові таблички" FontSize="15" FontWeight="Bold" Foreground="#0F294A"/>
                     <TextBlock Text="Необов'язково · уточнюють дію основного знака."
                                FontSize="12" Foreground="#64748B" Margin="0,2,0,12"/>
@@ -227,7 +273,7 @@
                         <TextBlock Text="Тут відображатимуться прикріплені таблички"
                                    FontSize="13" Foreground="#94A3B8"/>
                     </Border>
-                </StackPanel>
+                </StackPanel>-->
             </Grid>
         </ScrollViewer>
 

@@ -35,7 +35,7 @@ namespace ERN_Builder.Controls
 			DependencyPropertyChangedEventArgs e)
 		{
 			var control = (BindableGraphViewer)d;
-
+				
 			control._viewer.Graph = e.NewValue as Graph;
 		}
 	}

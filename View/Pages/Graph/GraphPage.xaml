@@ -10,13 +10,13 @@
       Title="GraphPage">
 
     <Page.Resources>
-        <!-- Базовий стиль для округлих кнопок-таблеток у правій панелі -->
-        <Style x:Key="PillButtonStyle" TargetType="Button">
+        <!-- Базовий стиль кнопок дій (у єдиному стилі з іншими сторінками) -->
+        <Style x:Key="ActionButtonStyle" TargetType="Button">
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="Height" Value="30"/>
+            <Setter Property="Height" Value="36"/>
             <Setter Property="Padding" Value="14,0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -25,7 +25,7 @@
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="border"
                                 Background="{TemplateBinding Background}"
-                                CornerRadius="15"
+                                CornerRadius="8"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -44,14 +44,26 @@
             </Setter>
         </Style>
 
-        <!-- Стиль плитки шаблону у верхній білій панелі (наприклад, "перехрестя 2х1") -->
-        <Style x:Key="ToolbarTileButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="Foreground" Value="#111827"/>
-            <Setter Property="BorderBrush" Value="#E5E7EB"/>
-            <Setter Property="BorderThickness" Value="0,0,1,0"/>
+        <!-- Кнопки, які активні лише коли вибрано вузол на графі (SelectedNode != null) -->
+        <Style x:Key="NodeActionButtonStyle" TargetType="Button" BasedOn="{StaticResource ActionButtonStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedNode}" Value="{x:Null}">
+                    <Setter Property="IsEnabled" Value="False"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Стиль кнопок у верхній панелі інструментів та кнопки "Назад" -->
+        <Style x:Key="ToolbarButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#F8FAFC"/>
+            <Setter Property="Foreground" Value="#1E293B"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="16,0"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Padding" Value="14,8"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -59,17 +71,28 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
                                 Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
+                            <!-- Блакитна підсвітка при наведенні -->
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="tileBorder" Property="Background" Value="#F3F4F6"/>
+                                <Setter TargetName="tileBorder" Property="Background" Value="#EFF6FF"/>
+                                <Setter TargetName="tileBorder" Property="BorderBrush" Value="#3B82F6"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+
+        <!-- Підпис секції в правій панелі властивостей -->
+        <Style x:Key="SectionLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
         </Style>
     </Page.Resources>
 
@@ -77,137 +100,182 @@
     <Grid Margin="36,28">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <!-- Заголовок "Мережа 1" -->
-            <RowDefinition Height="86"/>
-            <!-- Верхня біла панель шаблонів / інструментів -->
-            <RowDefinition Height="20"/>
-            <!-- Відступ -->
+            <!-- Рядок 0: Кнопка "Назад" + назва поточної мережі -->
+            <RowDefinition Height="Auto"/>
+            <!-- Рядок 1: Верхня панель інструментів та статусу -->
+            <RowDefinition Height="16"/>
+            <!-- Рядок 2: Відступ -->
             <RowDefinition Height="*"/>
-            <!-- Полотно графа + права панель інформації -->
+            <!-- Рядок 3: Робоча зона (полотно графа + права панель) -->
         </Grid.RowDefinitions>
 
-        <!-- Заголовок сторінки (FallbackValue показує "Мережа 1") -->
-        <TextBlock Grid.Row="0"
-                   Text="{Binding GraphDTO.Name, FallbackValue='Мережа 1'}"
-                   FontSize="32"
-                   FontWeight="Bold"
-                   Foreground="#111827"
-                   Margin="0,0,0,20"/>
+        <!-- Верхній заголовок із кнопкою повернення до списку графів -->
+        <StackPanel Grid.Row="0"
+                    Orientation="Horizontal"
+                    VerticalAlignment="Center"
+                    Margin="0,0,0,18">
+            <!-- Повертає на GraphListPage всередині Frame без C#-коду -->
+            <Button Content="← Назад"
+                    Command="NavigationCommands.BrowseBack"
+                    Style="{StaticResource ToolbarButtonStyle}"
+                    Margin="0,0,16,0"/>
 
-        <!-- Верхня біла панель для шаблонів вузлів/перехресть -->
+            <!-- Назва відкритого графа (якщо властивість у ViewModel має іншу назву, заміни Graph.Name) -->
+            <TextBlock Text="{Binding Graph.Name, FallbackValue='Мережа 1'}"
+                       FontSize="30"
+                       FontWeight="Bold"
+                       Foreground="#111827"
+                       VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- Верхня біла панель інструментів та індикатора статусу -->
         <Border Grid.Row="1"
                 Background="White"
-                BorderBrush="#D1D5DB"
-                BorderThickness="1">
-            <StackPanel Orientation="Horizontal">
-                <!-- Плитка вибору шаблону "перехрестя 2х1" -->
-                <Button Width="140"
-                        Style="{StaticResource ToolbarTileButtonStyle}"
-                        Command="{Binding OpenTemplateCommand}">
-                    <TextBlock Text="перехрестя 2х1"
-                               FontSize="12"
-                               FontWeight="Bold"
-                               Foreground="#111827"/>
-                </Button>
+                BorderBrush="#E5E7EB"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="14,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-                <!-- Місце для додаткових шаблонів або інструментів редактора графа -->
-            </StackPanel>
+                <!-- Ліва частина: кнопка шаблону та перемикач режиму створення ребер -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Перехрестя 2×1"
+                            Style="{StaticResource ToolbarButtonStyle}"
+                            Command="{Binding OpenTemplateCommand}"
+                            Margin="0,0,16,0"/>
+
+                    <CheckBox Content="Режим створення ребер"
+                              IsChecked="{Binding IsCreateEdgeMode}"
+                              VerticalAlignment="Center"
+                              FontSize="13"
+                              FontWeight="SemiBold"
+                              Foreground="#1E293B"
+                              Cursor="Hand"/>
+                </StackPanel>
+
+                <!-- Права частина: бейдж поточного статусу -->
+                <Border Grid.Column="2"
+                        Background="#F1F5F9"
+                        CornerRadius="6"
+                        Padding="10,5"
+                        VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Status, TargetNullValue='Готово', FallbackValue='Готово'}"
+                               FontSize="12"
+                               FontWeight="Medium"
+                               Foreground="#475569"/>
+                </Border>
+            </Grid>
         </Border>
 
         <!-- Нижня робоча зона: граф зліва, панель інформації справа -->
         <Grid Grid.Row="3">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
-                <!-- Контейнер MSAGL-графа -->
-                <ColumnDefinition Width="20"/>
-                <!-- Відступ між графом і панеллю -->
-                <ColumnDefinition Width="260"/>
-                <!-- Права картка властивостей -->
+                <!-- Колонка 0: Полотно MSAGL-графа -->
+                <ColumnDefinition Width="18"/>
+                <!-- Колонка 1: Відступ -->
+                <ColumnDefinition Width="310"/>
+                <!-- Колонка 2: Права картка властивостей вузла -->
             </Grid.ColumnDefinitions>
 
-            <!-- Біла область полотна для відображення графа -->
+            <!-- Біла картка для відображення MSAGL-графа -->
             <Border Grid.Column="0"
                     Background="White"
-                    BorderBrush="#D1D5DB"
+                    BorderBrush="#E5E7EB"
                     BorderThickness="1"
-                    ClipToBounds="True">
-                <controls:BindableGraphViewer GraphSource="{Binding GraphDTO.Graph}"/>
+                    CornerRadius="12"
+                    ClipToBounds="True"
+                    Padding="4">
+                <controls:BindableGraphViewer GraphSource="{Binding GraphContainer}"
+                                              HorizontalAlignment="Stretch"
+                                              VerticalAlignment="Stretch"/>
             </Border>
 
             <!-- Права біла картка "Інформація про об'єкт (ОТС)" -->
             <Border Grid.Column="2"
                     Background="White"
-                    CornerRadius="10"
-                    BorderBrush="#D1D5DB"
+                    CornerRadius="12"
+                    BorderBrush="#E5E7EB"
                     BorderThickness="1"
-                    Padding="16,18">
+                    Padding="20,18">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <!-- Дані про вибраний вузол -->
+                        <!-- Інформація про вибраний вузол -->
                         <RowDefinition Height="*"/>
-                        <!-- Блок прикріпленого знака -->
+                        <!-- Картка прикріпленого дорожнього знака -->
                         <RowDefinition Height="Auto"/>
-                        <!-- Нижня панель кнопок дій -->
+                        <!-- Нижні кнопки керування вузлом -->
                     </Grid.RowDefinitions>
 
-                    <!-- Верхня частина: заголовок та інформація про вибраний вузол -->
+                    <!-- Верхня частина: дані вибраного вузла -->
                     <StackPanel Grid.Row="0">
                         <TextBlock Text="Інформація про об'єкт (ОТС)"
                                    FontSize="16"
                                    FontWeight="Bold"
                                    Foreground="#111827"
                                    TextWrapping="Wrap"
-                                   Margin="0,0,0,18"/>
+                                   Margin="0,0,0,16"/>
 
-                        <!-- ID вибраного вузла на графі (показує підказку, якщо вузол не обрано) -->
+                        <!-- ID вибраного вузла -->
+                        <TextBlock Text="ВИБРАНИЙ ВУЗОЛ" Style="{StaticResource SectionLabelStyle}"/>
                         <TextBlock Text="{Binding SelectedNode.Id, TargetNullValue='Вузол не обрано', FallbackValue='Вузол не обрано'}"
-                                   FontSize="14"
+                                   FontSize="15"
                                    FontWeight="SemiBold"
                                    Foreground="#1F2937"
                                    Margin="0,0,0,12"/>
-                        <TextBlock Text="{Binding Status}"/>
+
                         <!-- Адреса / вулиця вибраного вузла -->
-                        <TextBlock Text="{Binding SelectedNode.Address, FallbackValue='вул. Перемоги'}"
+                        <TextBlock Text="АДРЕСА" Style="{StaticResource SectionLabelStyle}"/>
+                        <TextBlock Text="{Binding SelectedNode.Address, TargetNullValue='—', FallbackValue='вул. Перемоги'}"
                                    FontSize="14"
-                                   FontWeight="Medium"
-                                   Foreground="#6B7280"
+                                   Foreground="#4B5563"
                                    TextWrapping="Wrap"
-                                   Margin="0,0,0,22"/>
+                                   Margin="0,0,0,18"/>
 
-                        <!-- Заголовок блоку пов'язаного знака -->
-                        <TextBlock Text="Пов'язаний знак"
-                                   FontSize="14"
-                                   FontWeight="Bold"
-                                   Foreground="#111827"
-                                   Margin="0,0,0,10"/>
+                        <!-- Заголовок + кнопка прикріплення дорожнього знака -->
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
 
-                        <!-- Кнопка "+" для відкриття вікна вибору дорожнього знака -->
-                        <Button Content="+"
-                                Command="{Binding AttachSignCommand}"
-                                Background="#3B82F6"
-                                FontSize="18"
-                                Width="54"
-                                Height="28"
-                                HorizontalAlignment="Left"
-                                Style="{StaticResource PillButtonStyle}"
-                                Margin="0,0,0,12"/>
+                            <TextBlock Grid.Column="0"
+                                       Text="Пов'язаний знак"
+                                       FontSize="14"
+                                       FontWeight="Bold"
+                                       Foreground="#111827"
+                                       VerticalAlignment="Center"/>
+
+                            <Button Grid.Column="1"
+                                    Content="+ Додати"
+                                    Command="{Binding AttachSignCommand}"
+                                    Background="#3B82F6"
+                                    Height="30"
+                                    Padding="12,0"
+                                    FontSize="12"
+                                    Style="{StaticResource NodeActionButtonStyle}"/>
+                        </Grid>
                     </StackPanel>
 
-                    <!-- Картка прикріпленого до вибраної вершини знака (дані беруться із SelectedNode.UserData) -->
+                    <!-- Картка прикріпленого до вибраної вершини знака (дані із SelectedNode.UserData) -->
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                        <Border Background="#F3F4F6"
-                                BorderBrush="#E5E7EB"
+                        <Border Background="#F8FAFC"
+                                BorderBrush="#E2E8F0"
                                 BorderThickness="1"
                                 CornerRadius="8"
-                                Padding="10,8"
+                                Padding="12,10"
                                 VerticalAlignment="Top">
                             <Border.Style>
                                 <Style TargetType="Border">
-                                    <!-- За замовчуванням картка видима, коли у SelectedNode.UserData є знак -->
                                     <Setter Property="Visibility" Value="Visible"/>
                                     <Style.Triggers>
-                                        <!-- Ховаємо картку, якщо вузол не обрано або знак ще не прив'язано -->
+                                        <!-- Ховаємо картку, якщо вузол не обрано або знак не прив'язано -->
                                         <DataTrigger Binding="{Binding SelectedNode}" Value="{x:Null}">
                                             <Setter Property="Visibility" Value="Collapsed"/>
                                         </DataTrigger>
@@ -221,28 +289,27 @@
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
-                                    <!-- Бейдж із номером знака -->
                                     <ColumnDefinition Width="*"/>
-                                    <!-- Назва знака -->
                                 </Grid.ColumnDefinitions>
 
-                                <!-- Номер знака (Sign.Number) -->
+                                <!-- Бейдж із номером знака -->
                                 <Border Grid.Column="0"
                                         Background="#DBEAFE"
-                                        CornerRadius="4"
-                                        Padding="6,2"
-                                        Margin="0,0,8,0"
+                                        CornerRadius="6"
+                                        Padding="8,3"
+                                        Margin="0,0,10,0"
                                         VerticalAlignment="Center">
                                     <TextBlock Text="{Binding SelectedNode.UserData.Number}"
-                                               FontSize="11"
+                                               FontSize="12"
                                                FontWeight="Bold"
                                                Foreground="#1D4ED8"/>
                                 </Border>
 
-                                <!-- Назва знака (Sign.Name) -->
+                                <!-- Назва прикріпленого знака -->
                                 <TextBlock Grid.Column="1"
                                            Text="{Binding SelectedNode.UserData.Name}"
                                            FontSize="13"
+                                           FontWeight="Medium"
                                            Foreground="#1F2937"
                                            TextWrapping="Wrap"
                                            VerticalAlignment="Center"/>
@@ -250,14 +317,14 @@
                         </Border>
                     </ScrollViewer>
 
-                    <!-- Нижній блок кнопок керування вузлом -->
+                    <!-- Нижня панель кнопок керування вузлом -->
                     <Border Grid.Row="2"
                             BorderBrush="#E5E7EB"
                             BorderThickness="0,1,0,0"
                             Padding="0,14,0,0"
-                            Margin="0,10,0,0">
+                            Margin="0,12,0,0">
                         <StackPanel>
-                            <!-- Перший рядок кнопок: Деталізувати + Додати вузол -->
+                            <!-- Перший рядок: Деталізувати + Додати вузол -->
                             <Grid Margin="0,0,0,10">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -265,37 +332,29 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
-                                <!-- Фіолетова кнопка переходу до деталізації вузла -->
+                                <!-- Кнопка деталізації вибраного вузла -->
                                 <Button Grid.Column="0"
                                         Content="Деталізувати"
                                         Command="{Binding DetailNodeCommand}"
-                                        Background="#B931E8"
+                                        Background="#9333EA"
                                         Padding="8,0"
-                                        FontSize="12"
-                                        Style="{StaticResource PillButtonStyle}"/>
+                                        Style="{StaticResource NodeActionButtonStyle}"/>
 
-                                <!-- Синя кнопка додавання нового вузла на граф -->
+                                <!-- Кнопка додавання нового вузла на граф -->
                                 <Button Grid.Column="2"
                                         Content="Додати вузол"
                                         Command="{Binding AddToSelectedKnotCommand}"
                                         Background="#3B82F6"
                                         Padding="8,0"
-                                        FontSize="12"
-                                        Style="{StaticResource PillButtonStyle}"/>
+                                        Style="{StaticResource ActionButtonStyle}"/>
                             </Grid>
 
-                            <!-- Другий рядок: Червона кнопка видалення вибраного вузла -->
-                            <Button Content="Видалити"
+                            <!-- Другий рядок: Видалити вибраний вузол -->
+                            <Button Content="Видалити вузол"
                                     Command="{Binding RemoveSelectedNodeCommand}"
-                                    Background="#B91C1C"
-                                    Width="106"
-                                    HorizontalAlignment="Left"
-                                    FontSize="12"
-                                    Style="{StaticResource PillButtonStyle}" />
-                            <CheckBox
-                                    Content="Режим создания рёбер"
-                                    IsChecked="{Binding IsCreateEdgeMode}"
-                                    Margin="10"/>           
+                                    Background="#EF4444"
+                                    HorizontalAlignment="Stretch"
+                                    Style="{StaticResource NodeActionButtonStyle}"/>
                         </StackPanel>
                     </Border>
                 </Grid>

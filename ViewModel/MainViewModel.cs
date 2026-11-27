@@ -4,6 +4,7 @@ using ERN_Builder.Service;
 using ERN_Builder.Service.Graph;
 using ERN_Builder.View.Pages;
 using ERN_Builder.View.Pages.Sign;
+using ERN_Builder.View.Pages.Graph;
 
 namespace ERN_Builder.VM
 {
@@ -25,14 +26,11 @@ namespace ERN_Builder.VM
 			_navigationService.NavigateTo<SignPage>();
 		}
 		[RelayCommand]
-		private async Task GraphClick()
-		{
-			//Заглушка
-			var graphs = await _graphService.GetAllAsync();
-			var graph = graphs.FirstOrDefault();
-			_navigationService.NavigateTo<GraphPage>(graph.Id);
-		}
-		[RelayCommand]
+        private void GraphClick()
+        {
+            _navigationService.NavigateTo<GraphListPage>();
+        }
+        [RelayCommand]
 		private void CategoriesClick()
 		{
 		
