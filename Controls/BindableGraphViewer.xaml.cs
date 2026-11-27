@@ -14,7 +14,7 @@ namespace ERN_Builder.Controls
 				nameof(GraphSource),
 				typeof(Graph),
 				typeof(BindableGraphViewer),
-				new PropertyMetadata(null, OnGraphChanged));
+				new PropertyMetadata(null, OnGraphSourceChanged));
 
 		public Graph? GraphSource
 		{
@@ -28,16 +28,24 @@ namespace ERN_Builder.Controls
 
 			_viewer = new GraphViewer();
 			_viewer.BindToPanel(ViewerContainer);
+
+			Loaded += (_, _) => UpdateGraph();
 		}
 
-		private static void OnGraphChanged(
+		private static void OnGraphSourceChanged(
 			DependencyObject d,
 			DependencyPropertyChangedEventArgs e)
 		{
 			var control = (BindableGraphViewer)d;
+			control.UpdateGraph();
+		}
 
-			control._viewer.Graph = e.NewValue as Graph;
+		private void UpdateGraph()
+		{
+			if (_viewer == null || GraphSource == null)
+				return;
+
+			_viewer.Graph = GraphSource;
 		}
 	}
 }
-

@@ -46,6 +46,7 @@ namespace ERN_Builder
 					services.AddAutoMapper(cfg =>
 					{
 						cfg.AddProfile<SignProfile>();
+						cfg.AddProfile<GraphProfile>();
 					});
 
 					services.AddTransient<ImageService>();

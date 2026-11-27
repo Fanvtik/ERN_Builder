@@ -88,7 +88,7 @@
 
         <!-- Заголовок сторінки (FallbackValue показує "Мережа 1") -->
         <TextBlock Grid.Row="0"
-                   Text="{Binding GraphDTO.Name, FallbackValue='Мережа 1'}"
+                   Text="{Binding Graph.Name, FallbackValue='Мережа 1'}"
                    FontSize="32"
                    FontWeight="Bold"
                    Foreground="#111827"
@@ -102,8 +102,7 @@
             <StackPanel Orientation="Horizontal">
                 <!-- Плитка вибору шаблону "перехрестя 2х1" -->
                 <Button Width="140"
-                        Style="{StaticResource ToolbarTileButtonStyle}"
-                        Command="{Binding OpenTemplateCommand}">
+                        Style="{StaticResource ToolbarTileButtonStyle}">
                     <TextBlock Text="перехрестя 2х1"
                                FontSize="12"
                                FontWeight="Bold"
@@ -131,7 +130,7 @@
                     BorderBrush="#D1D5DB"
                     BorderThickness="1"
                     ClipToBounds="True">
-                <controls:BindableGraphViewer GraphSource="{Binding GraphDTO.Graph}"/>
+                <controls:BindableGraphViewer GraphSource="{Binding GraphContainer}"/>
             </Border>
 
             <!-- Права біла картка "Інформація про об'єкт (ОТС)" -->

@@ -13,13 +13,13 @@ namespace ERN_Builder.ViewModel.Graphs
 	public partial class GraphViewModel : ObservableObject
 	{
 		readonly GraphService _service;
-	    readonly IMapper _mapper;
+		private readonly IMapper _mapper;
 		int _nodeCounter = 0;
 
 		[ObservableProperty]
 		private Microsoft.Msagl.Drawing.Graph graphContainer = new("Graph");
 		[ObservableProperty]
-		Model.Graph.Graph graph;
+		GraphDTO graph;
 
 		[ObservableProperty]
 		Microsoft.Msagl.Drawing.Node? selectedNode;
@@ -32,7 +32,7 @@ namespace ERN_Builder.ViewModel.Graphs
 		public GraphViewModel(GraphService service,IMapper mapper)
 		{
 			_service = service;
-			_mapper= mapper;
+			_mapper = mapper;
 		}
 		void RefreshGraph()
 		{
@@ -43,7 +43,7 @@ namespace ERN_Builder.ViewModel.Graphs
 		{
 			var graph = await _service.GetByIdAsync(id);
 			if (graph == null) { throw new Exception("Graph was not Found"); }
-			Graph = graph;
+			Graph = _mapper.Map<GraphDTO>(graph);
 			RefreshGraph();
 
 			Status = "Граф завантажено";
@@ -90,7 +90,7 @@ namespace ERN_Builder.ViewModel.Graphs
 			if (sourceId == null || targetId == null)
 				return;
 
-			Graph.Edges.RemoveAll(e =>
+			Graph.Edges.ToList().RemoveAll(e =>
 				(e.Source == sourceId && e.Target == targetId) ||
 				(e.Source == targetId && e.Target == sourceId));
 
@@ -111,7 +111,7 @@ namespace ERN_Builder.ViewModel.Graphs
 
 			Status = "Граф очищен";
 		}
-		private void AddNodeInternal(string id)
+		private void AddNode(string id)
 		{
 			Graph.Nodes.Add(new Model.Graph.Node
 			{
@@ -120,14 +120,14 @@ namespace ERN_Builder.ViewModel.Graphs
 			});
 			RefreshGraph();
 		}
-		private void RemoveNode(string id)
+		/*private void RemoveNode(string id)
 		{
 			Graph.Nodes.RemoveAll(n => n.Id == id);
 
 			Graph.Edges.RemoveAll(e =>
 				e.Source == id || e.Target == id);
 			RefreshGraph();
-		}
+		}*/
 		private void AddEdgeInternal(string source, string target)
 		{
 			// Не допускаем дубликаты рёбер
@@ -156,11 +156,11 @@ namespace ERN_Builder.ViewModel.Graphs
 			}
 			var snId = SelectedNode.Id;
 			string newNId = $"{snId.First()}{_nodeCounter++}";
-			AddNodeInternal(newNId);
+			AddNode(newNId);
 			AddEdgeInternal(SelectedNode.Id, newNId.ToString());
 			RefreshGraph();
 		}
-		[RelayCommand]
+		/*[RelayCommand]
 		private void RemoveSelectedNode()
 		{
 			if (SelectedNode.Id == null)
@@ -178,7 +178,7 @@ namespace ERN_Builder.ViewModel.Graphs
 
 			RefreshGraph();
 
-		}
+		}*/
 
 		[RelayCommand]
 		private void AttachSign()
