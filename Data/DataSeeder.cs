@@ -75,7 +75,7 @@ namespace ERN_Builder.Data
 
 		private async Task SeedGraphsAsync(DBContext db)
 		{
-			db.Graphes.RemoveRange(db.Graphes);
+			
 			if (await db.Graphes.AnyAsync())
 				return;
 

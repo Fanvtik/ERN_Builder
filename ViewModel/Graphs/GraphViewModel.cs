@@ -43,7 +43,7 @@ namespace ERN_Builder.ViewModel.Graphs
 		{
 			var graph = await _service.GetByIdAsync(id);
 			if (graph == null) { throw new Exception("Graph was not Found"); }
-			
+			Graph = graph;
 			RefreshGraph();
 
 			Status = "Граф завантажено";

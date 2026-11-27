@@ -72,7 +72,7 @@ namespace ERN_Builder.ViewModel.Signs
 					return;
 				Sign.SelectedImagePath = _imageService.GetImagePath(entity.ImagePath)!;
                  // Вручну формуємо FullNumber для відображення у формі (наприклад: "2.3")
-                Sign.FullNumber = $"{existing.CategoryId}.{existing.Number}";
+                Sign.FullNumber = $"{entity.CategoryId}.{entity.Number}";
 			}
 		}
 

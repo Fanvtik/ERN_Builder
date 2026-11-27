@@ -69,7 +69,7 @@ namespace ERN_Builder.View.Pages.Sign
             _categoryService = categoryService;
             _navigationService = navigationService;
 
-            SaveCommand = new AsyncRelayCommand(SaveAsync);
+         
             DataContext = this;
         }
 
@@ -111,7 +111,7 @@ namespace ERN_Builder.View.Pages.Sign
 
             try
             {
-                var category = new SignCategory
+                var category = new Model.Sign.SignCategory
                 {
                     Number = int.Parse(Number.Trim()),
                     Name = CategoryName.Trim()

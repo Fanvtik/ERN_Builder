@@ -13,7 +13,7 @@ namespace ERN_Builder.Service.Graph
 	{
 		public static Microsoft.Msagl.Drawing.Graph Create(Model.Graph.Graph model)
 		{
-			var graph = new Microsoft.Msagl.Drawing.Graph("Graph")
+		var graph = new Microsoft.Msagl.Drawing.Graph("Graph")
 			{
 				Attr =
 			{
