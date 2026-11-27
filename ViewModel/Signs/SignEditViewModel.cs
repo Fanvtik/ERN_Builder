@@ -5,25 +5,24 @@ using ERN_Builder.DTO.Sign;
 using ERN_Builder.Model;
 using ERN_Builder.Service;
 using ERN_Builder.View.Pages;
-using ERN_Builder.ViewModel.SignCategories;
 using System.Collections.ObjectModel;
+using System.Text.RegularExpressions;
 using System.Windows;
+
 namespace ERN_Builder.ViewModel.Signs
 {
-	public partial class SignEditViewModel : ObservableObject
-	{
-		private readonly SignService _signService;
-		private readonly SignCategoryService _signCategoryService;
-		private readonly INavigationService _navigationService;
-		private readonly IMapper _mapper;
-		private int? orginalId;
+    public partial class SignEditViewModel : ObservableObject
+    {
+        private readonly SignService _signService;
+        private readonly SignCategoryService _signCategoryService;
+        private readonly INavigationService _navigationService;
+        private readonly IMapper _mapper;
 
-		[ObservableProperty]
-		private SignEditDTO sign = new();
+        // DTO поточного знака, прив'язане до полів форми
+        [ObservableProperty]
+        private SignEditDTO sign = new();
 
-		[ObservableProperty]
-		private SignCategory? signCategory;
-
+        // Повідомлення про помилки валідації для відображення під полями в XAML
         [ObservableProperty]
         private string? numberError;
 
@@ -33,67 +32,82 @@ namespace ERN_Builder.ViewModel.Signs
         [ObservableProperty]
         private string? categoryError;
 
+        // Список категорій для ComboBox
         [ObservableProperty]
-        private string? numberError;
+        private ObservableCollection<SignCategory> categories = new();
 
-        [ObservableProperty]
-        private string? nameError;
+        private bool IsEditMode { get; set; }
+        public bool IsSaved { get; private set; }
 
-        [ObservableProperty]
-        private string? categoryError;
+        public SignEditViewModel(
+            SignService signService,
+            SignCategoryService signCategoryService,
+            INavigationService navigationService,
+            IMapper mapper)
+        {
+            _signService = signService;
+            _signCategoryService = signCategoryService;
+            _navigationService = navigationService;
+            _mapper = mapper;
+        }
 
-        [ObservableProperty]
-		private ObservableCollection<SignCategory> categories = new();
-		private bool IsEditMode { get; set; }
-		public bool IsSaved { get; private set; }
+        // Ініціалізація сторінки (завантаження категорій та даних знака при редагуванні)
+        public async Task InitAsync(int? id = null)
+        {
+            var cat = await _signCategoryService.GetAllAsync();
+            Categories = new(cat);
 
-		public SignEditViewModel(SignService signService, SignCategoryService signCategoryService, INavigationService navigationService,IMapper mapper)
-		{
-			_signService = signService;
-			_signCategoryService = signCategoryService;
-			_navigationService = navigationService;
-			_mapper = mapper;
-		}
-		public async Task InitAsync(int? id = null)
-		{
-			var cat = await _signCategoryService.GetAllAsync();
-			Categories = new(cat);
-			if (id != null)
-			{
-				IsEditMode = true;
-				Sign = _mapper.Map<SignEditDTO>(await _signService.GetByIdAsync(id.Value));
-				if (Sign == null)
-				{
-					MessageBox.Show("Знак не знайдено");
-					return;
-				}
-				
-			}
-		}
+            if (id != null)
+            {
+                IsEditMode = true;
+                var existing = await _signService.GetByIdAsync(id.Value);
+                if (existing == null)
+                {
+                    MessageBox.Show("Знак не знайдено");
+                    return;
+                }
 
-		[RelayCommand]
-		async Task SaveAsync()
-		{
+                Sign = _mapper.Map<SignEditDTO>(existing);
+
+                // Вручну формуємо FullNumber для відображення у формі (наприклад: "2.3")
+                Sign.FullNumber = $"{existing.CategoryId}.{existing.Number}";
+            }
+        }
+
+        // Збереження нового або відредагованого знака
+        [RelayCommand]
+        private async Task SaveAsync()
+        {
+            // Якщо валідація не пройдена — зупиняємо збереження
             if (!Validate())
                 return;
 
-            if (string.IsNullOrWhiteSpace(Name) || SignCategory == null)
-			{
-				var entity = _mapper.Map<Sign>(Sign);
+            try
+            {
+                var entity = _mapper.Map<Sign>(Sign);
 
-				if (IsEditMode)
-					await _signService.UpdateAsync(entity);
-				else
-					await _signService.AddAsync(entity);
-			}
-			catch (Exception ex)
-			{
-				MessageBox.Show(ex.ToString());
-			}
-			IsSaved = true;
-			_navigationService.NavigateTo<SignPage>();
-		}
+                // Вручну дістаємо ціле число Number із рядка FullNumber (наприклад, із "2.3" -> 3)
+                var parts = Sign.FullNumber.Trim().Split('.');
+                if (parts.Length >= 2 && int.TryParse(parts[1], out int parsedNumber))
+                {
+                    entity.Number = parsedNumber;
+                }
 
+                if (IsEditMode)
+                    await _signService.UpdateAsync(entity);
+                else
+                    await _signService.AddAsync(entity);
+
+                IsSaved = true;
+                _navigationService.NavigateTo<SignPage>();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.ToString());
+            }
+        }
+
+        // Перевірка коректності заповнення всіх полів форми
         private bool Validate()
         {
             // Скидаємо попередні помилки
@@ -103,27 +117,32 @@ namespace ERN_Builder.ViewModel.Signs
 
             bool isValid = true;
 
-            // Перевірка номера знака (має бути більше 0)
-            if (Number <= 0)
+            // Перевірка номера знака (формат: цифри через крапку, наприклад 1.1 або 5.35.1)
+            if (string.IsNullOrWhiteSpace(Sign.FullNumber))
             {
-                NumberError = "Введіть коректний номер знака (число більше 0)";
+                NumberError = "Введіть номер знака";
+                isValid = false;
+            }
+            else if (!Regex.IsMatch(Sign.FullNumber.Trim(), @"^\d+(\.\d+)+$"))
+            {
+                NumberError = "Некоректний формат. Приклад: 1.1 або 5.35.1";
                 isValid = false;
             }
 
             // Перевірка назви знака
-            if (string.IsNullOrWhiteSpace(Name))
+            if (string.IsNullOrWhiteSpace(Sign.Name))
             {
                 NameError = "Назва знака обов'язкова";
                 isValid = false;
             }
-            else if (Name.Trim().Length > 100)
+            else if (Sign.Name.Trim().Length > 100)
             {
                 NameError = "Назва не може перевищувати 100 символів";
                 isValid = false;
             }
 
-            // Перевірка категорії (підстав точну назву своєї властивості, наприклад SelectedCategory або SignCategory)
-            if (SignCategory == null)
+            // Перевірка вибору категорії
+            if (Sign.CategoryId <= 0)
             {
                 CategoryError = "Оберіть категорію";
                 isValid = false;
@@ -133,4 +152,3 @@ namespace ERN_Builder.ViewModel.Signs
         }
     }
 }
-

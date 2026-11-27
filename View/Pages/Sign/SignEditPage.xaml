@@ -140,7 +140,7 @@
                         <!-- Поле "Номер знака" + повідомлення про помилку -->
                         <StackPanel Grid.Column="0">
                             <TextBlock Text="Номер знака" Style="{StaticResource FieldLabel}"/>
-                            <TextBox Text="{Binding Sign.Number, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox Text="{Binding Sign.FullNumber, UpdateSourceTrigger=PropertyChanged}"
                                      Style="{StaticResource RoundedTextBox}"/>
                             <TextBlock Text="{Binding NumberError}"
                                        Style="{StaticResource ErrorTextBlock}"/>
@@ -165,7 +165,7 @@
                     <!-- Поле "Назва" + повідомлення про помилку -->
                     <StackPanel Margin="0,0,0,16">
                         <TextBlock Text="Назва" Style="{StaticResource FieldLabel}"/>
-                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox Text="{Binding Sign.Name, UpdateSourceTrigger=PropertyChanged}"
                                  Style="{StaticResource RoundedTextBox}"/>
                         <TextBlock Text="{Binding NameError}"
                                    Style="{StaticResource ErrorTextBlock}"/>
