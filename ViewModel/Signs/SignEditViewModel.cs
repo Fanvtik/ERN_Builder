@@ -136,5 +136,19 @@ namespace ERN_Builder.ViewModel.Signs
 
             return isValid;
         }
-    }
+		
+        [RelayCommand]
+		void SelectImage()
+		{
+			var dialog = new OpenFileDialog
+			{
+				Filter = "Изображения|*.jpg;*.jpeg;*.png;*.bmp;*.webp"
+			};
+
+			if (dialog.ShowDialog() == true)
+			{
+				Sign.SelectedImagePath = dialog.FileName;
+			}
+		}
+	}
 }

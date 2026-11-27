@@ -11,7 +11,7 @@ namespace ERN_Builder.Service.Graph
 {
 	public static class GraphDrawingFactory
 	{
-		public static Microsoft.Msagl.Drawing.Graph Create(Model.Graph.Graph model)
+		public static Microsoft.Msagl.Drawing.Graph Create(GraphDTO model)
 		{
 		var graph = new Microsoft.Msagl.Drawing.Graph("Graph")
 			{

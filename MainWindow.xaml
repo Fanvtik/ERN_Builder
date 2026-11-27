@@ -133,6 +133,7 @@
         <Frame x:Name="MainFrame"
                Grid.Column="1"
                NavigationUIVisibility="Hidden"
-               Background="Transparent"/>
+               Background="Transparent"
+               />
     </Grid>
 </Window>

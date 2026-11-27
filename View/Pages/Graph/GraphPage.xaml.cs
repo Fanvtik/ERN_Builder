@@ -1,13 +1,17 @@
-﻿using ERN_Builder.Service.Navigation;
+﻿using ERN_Builder.Controls;
+using ERN_Builder.Service.Navigation;
 using ERN_Builder.ViewModel.Graphs;
 using Microsoft.Msagl.Drawing;
 using Microsoft.Msagl.WpfGraphControl;
 using System.ComponentModel;
+using System.Diagnostics;
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace ERN_Builder.View.Pages.Sign
 {
-	public partial class GraphPage : Page,INavigationAware
+	public partial class GraphPage : Page, INavigationAware
 	{
 		private readonly GraphViewModel _viewModel;
 
@@ -15,9 +19,8 @@ namespace ERN_Builder.View.Pages.Sign
 		public GraphPage(GraphViewModel vm)
 		{
 			InitializeComponent();
-
-			_viewModel = vm;
 			DataContext = vm;
+			_viewModel = vm;
 		}
 		public async Task OnNavigateToAsync(object? param = null)
 		{
