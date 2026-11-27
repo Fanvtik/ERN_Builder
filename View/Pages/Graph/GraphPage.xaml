@@ -3,6 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:controls="clr-namespace:ERN_Builder.Controls"
       mc:Ignorable="d" 
       d:DesignHeight="1024" d:DesignWidth="1220"
       Background="#E5E7EB"
@@ -87,7 +88,7 @@
 
         <!-- Заголовок сторінки (FallbackValue показує "Мережа 1") -->
         <TextBlock Grid.Row="0"
-                   Text="{Binding GraphName, FallbackValue='Мережа 1'}"
+                   Text="{Binding GraphDTO.Name, FallbackValue='Мережа 1'}"
                    FontSize="32"
                    FontWeight="Bold"
                    Foreground="#111827"
@@ -130,11 +131,7 @@
                     BorderBrush="#D1D5DB"
                     BorderThickness="1"
                     ClipToBounds="True">
-                <ScrollViewer HorizontalScrollBarVisibility="Auto"
-                              VerticalScrollBarVisibility="Auto">
-                    <!-- Контейнер, до якого у GraphPage.xaml.cs прив'язується GraphViewer -->
-                    <Grid x:Name="GraphContainer" Background="White"/>
-                </ScrollViewer>
+                <controls:BindableGraphViewer GraphSource="{Binding GraphDTO.Graph}"/>
             </Border>
 
             <!-- Права біла картка "Інформація про об'єкт (ОТС)" -->

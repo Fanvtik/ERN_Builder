@@ -1,10 +1,12 @@
 ﻿using ERN_Builder.Data;
 using ERN_Builder.Mapping;
 using ERN_Builder.Service;
+using ERN_Builder.Service.Graph;
 using ERN_Builder.View.Pages;
 using ERN_Builder.View.Pages.Sign;
 using ERN_Builder.ViewModel;
 using ERN_Builder.ViewModel.Graphs;
+using ERN_Builder.ViewModel.SignCategories;
 using ERN_Builder.ViewModel.Signs;
 using ERN_Builder.VM;
 using Microsoft.EntityFrameworkCore;
@@ -51,7 +53,10 @@ namespace ERN_Builder
 					services.AddTransient<MainWindow>();
 					services.AddTransient<MainViewModel>();
 
+
+                    services.AddTransient<GraphPage>();
 					services.AddTransient<GraphViewModel>();
+					services.AddTransient<GraphService>();
 
 					services.AddTransient<SignPage>();
 					services.AddTransient<SignService>();
@@ -61,13 +66,11 @@ namespace ERN_Builder
 					services.AddTransient<SignEditViewModel>();
 
                     services.AddTransient<CategoryPage>();
-					services.AddTransient<ViewModel.SignCategories.SignCategoriesViewModel>();
+					services.AddTransient<SignCategoriesViewModel>();
                     services.AddTransient<SignCategoryService>();
 
                     services.AddTransient<CategoryEditPage>();
 
-                    services.AddTransient<GraphPage>();
-                    //services.AddTransient<GraphDetailPage>();
                 })
 				.Build();
 		}
