@@ -19,15 +19,14 @@ namespace ERN_Builder.Service
 			_dir = Path.Combine(appDirectory, "Img", "Signs");
 			Directory.CreateDirectory(_dir);
 		}
-		public string SaveImage(string sourcePath, int signId)
+		public string SaveImage(string sourcePath)
 		{
 			string extension = Path.GetExtension(sourcePath);
+			string fileName = $"{Guid.NewGuid()}{extension}";
 
-			string fileName = $"{signId}{extension}";
-			string destinationPath = Path.Combine(
-				_dir, fileName);
+			string destinationPath = Path.Combine(_dir, fileName);
 
-			File.Copy(sourcePath, destinationPath, true);
+			File.Copy(sourcePath, destinationPath);
 
 			return Path.Combine("Img", "Signs", fileName);
 		}

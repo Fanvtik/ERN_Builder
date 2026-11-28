@@ -19,7 +19,7 @@ namespace ERN_Builder.DTO.Sign
 		private string description = "";
 
 		[ObservableProperty]
-		private string fullNumber = "";
+		private int? number = null;
 
         [ObservableProperty]
 		private int categoryId;

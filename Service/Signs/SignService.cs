@@ -4,50 +4,83 @@ using ERN_Builder.Model.Sign;
 using Microsoft.EntityFrameworkCore;
 namespace ERN_Builder.Service
 {
-    public class SignService
+	public class SignService
 	{
 		private readonly DBContext _context;
-		readonly IMapper _mapper;
-		public SignService(DBContext context, IMapper mapper)
+		private readonly ImageService _imageService;
+
+		public SignService(DBContext context, ImageService imageService)
 		{
 			_context = context;
-			_mapper = mapper;
+			_imageService = imageService;
 		}
-        public async Task<List<Sign>> GetAllAsync()
-        {
-            return await _context.Signs
-                .Include(s => s.Category) // підвантажуємо назву категорії
-                .AsNoTracking()
-                .ToListAsync();
-        }
-        public async Task<Sign?> GetByIdAsync(int id)
-        {
-            return await _context.Signs
-                .AsNoTracking()
-                .FirstOrDefaultAsync(s => s.Id == id);
-        }
-        public async Task AddAsync(Sign sign)
+		public async Task<List<Sign>> GetAllAsync()
 		{
-			_context.Signs.Add(sign);
-			await _context.SaveChangesAsync();
+			return await _context.Signs
+				.Include(s => s.Category)
+				.AsNoTracking()
+				.ToListAsync();
 		}
-        public async Task UpdateAsync(Sign updatedSign)
-        {
-            var sign = await _context.Signs
-                .FirstOrDefaultAsync(s => s.Id == updatedSign.Id);
+		public async Task<Sign?> GetByIdAsync(int id)
+		{
+			return await _context.Signs
+				.AsNoTracking()
+				.FirstOrDefaultAsync(s => s.Id == id);
+		}
+		public async Task AddAsync(Sign sign, string? imagePath = null)
+		{
+			await _context.Signs.AddAsync(sign);
+			await _context.SaveChangesAsync();
 
-            if (sign is null)
-                throw new NullReferenceException(nameof(sign));
+			if (!string.IsNullOrWhiteSpace(imagePath))
+			{
+				sign.ImagePath = _imageService.SaveImage(
+					imagePath);
 
-            sign.Name = updatedSign.Name;
-            sign.Description = updatedSign.Description;
-            sign.Number = updatedSign.Number;
-            sign.CategoryId = updatedSign.CategoryId;
+				await _context.SaveChangesAsync();
+			}
+		}
+		public async Task UpdateAsync(Sign updatedSign, string? newImagePath = null)
+		{
+			var sign = await _context.Signs
+				.FirstOrDefaultAsync(s => s.Id == updatedSign.Id);
 
-            await _context.SaveChangesAsync();
-        }
+			if (sign is null)
+				throw new NullReferenceException(nameof(sign));
 
-        public async Task DeleteAsync(int id)
+			string? oldImagePath = sign.ImagePath;
+			string? savedImagePath = null;
+
+			try
+			{
+				if (!string.IsNullOrWhiteSpace(newImagePath))
+				{
+					savedImagePath = _imageService.SaveImage(newImagePath);
+				}
+
+				sign.Name = updatedSign.Name;
+				sign.Description = updatedSign.Description;
+				sign.Number = updatedSign.Number;
+				sign.CategoryId = updatedSign.CategoryId;
+
+				if (savedImagePath != null)
+					sign.ImagePath = savedImagePath;
+
+				await _context.SaveChangesAsync();
+
+				if (savedImagePath != null)
+					_imageService.DeleteImage(oldImagePath);
+			}
+			catch
+			{
+				if (savedImagePath != null)
+					_imageService.DeleteImage(savedImagePath);
+
+				throw;
+			}
+		}
+
+		public async Task DeleteAsync(int id)
 		{
 			var sign = await _context.Signs
 				.FindAsync(id);

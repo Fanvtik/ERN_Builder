@@ -58,9 +58,6 @@ namespace ERN_Builder.ViewModel.Signs
 
                 Sign = _mapper.Map<SignEditDTO>(entity);
 
-                // Підставляємо лише номер самого знака (префікс категорії показує XAML)
-                Sign.FullNumber = entity.Number.ToString();
-
                 if (!string.IsNullOrEmpty(entity.ImagePath))
                 {
                     Sign.SelectedImagePath = _imageService.GetImagePath(entity.ImagePath)!;
@@ -68,37 +65,35 @@ namespace ERN_Builder.ViewModel.Signs
             }
         }
 
-        [RelayCommand]
-        private async Task SaveAsync()
-        {
-            if (!Validate())
-                return;
+		[RelayCommand]
+		private async Task SaveAsync()
+		{
+			if (!Validate())
+				return;
 
-            try
-            {
-                var entity = _mapper.Map<Sign>(Sign);
-                entity.Number = int.Parse(Sign.FullNumber.Trim());
+			try
+			{
+				var entity = _mapper.Map<Sign>(Sign);
 
-                if (!string.IsNullOrEmpty(Sign.SelectedImagePath))
-                {
-                    entity.ImagePath = _imageService.SaveImage(Sign.SelectedImagePath, Sign.Id);
-                }
+				if (IsEditMode)
+				{
+					await _signService.UpdateAsync(entity,Sign.SelectedImagePath);
+				}
+				else
+				{
+					await _signService.AddAsync(entity,Sign.SelectedImagePath);
+				}
 
-                if (IsEditMode)
-                    await _signService.UpdateAsync(entity);
-                else
-                    await _signService.AddAsync(entity);
+				IsSaved = true;
+				_navigationService.NavigateTo<SignPage>();
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show(ex.ToString());
+			}
+		}
 
-                IsSaved = true;
-                _navigationService.NavigateTo<SignPage>();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.ToString());
-            }
-        }
-
-        private bool Validate()
+		private bool Validate()
         {
             Sign.NumberError = null;
             Sign.NameError = null;
@@ -107,12 +102,12 @@ namespace ERN_Builder.ViewModel.Signs
             bool isValid = true;
 
             // Перевірка номера знака (ціле число більше 0, бо префікс категорії додається окремо)
-            if (string.IsNullOrWhiteSpace(Sign.FullNumber))
+            if (Sign.Number==null)
             {
                 Sign.NumberError = "Введіть номер знака";
                 isValid = false;
             }
-            else if (!int.TryParse(Sign.FullNumber.Trim(), out int parsedNumber) || parsedNumber <= 0)
+            else if (Sign.Number <= 0)
             {
                 Sign.NumberError = "Введіть ціле число більше 0 (наприклад: 3)";
                 isValid = false;

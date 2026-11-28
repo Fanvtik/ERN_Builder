@@ -184,7 +184,7 @@
 
                                 <!-- Друга частина номера знака (прив'язка до Sign.FullNumber у ViewModel) -->
                                 <TextBox Grid.Column="1"
-                                         Text="{Binding Sign.FullNumber, UpdateSourceTrigger=PropertyChanged}"
+                                         Text="{Binding Sign.Number, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource RightRoundedTextBox}"/>
                             </Grid>
                             <TextBlock Text="{Binding Sign.NumberError}"
