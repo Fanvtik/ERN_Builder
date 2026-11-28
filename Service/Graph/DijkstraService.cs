@@ -49,7 +49,7 @@ namespace ERN_Builder.Service.Graph
 						throw new ArgumentException(
 							"Dijkstra does not support negative weights");
 
-                    double newDistance = distances[current] + edge.Capacity;
+                    double newDistance = distances[current] + edge.Distance;
 
                     if (newDistance < distances[edge.Target])
 					{

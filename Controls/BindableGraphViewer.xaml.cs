@@ -139,9 +139,12 @@ namespace ERN_Builder.Controls
                     }
                 }
             }
-            else if (drawingObj is Edge edge && !IsCreateEdgeMode)
+            else if (!IsCreateEdgeMode &&
+         (drawingObj is Edge || (drawingObj is Microsoft.Msagl.Drawing.Label lbl && lbl.Owner is Edge)))
             {
-                var pair = new[] { edge.Source, edge.Target };
+                var targetEdge = drawingObj as Edge ?? (Edge)((Microsoft.Msagl.Drawing.Label)drawingObj).Owner;
+                var pair = new[] { targetEdge.Source, targetEdge.Target };
+
                 Dispatcher.BeginInvoke(() =>
                 {
                     if (EditEdgeCommand?.CanExecute(pair) == true)

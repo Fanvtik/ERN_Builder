@@ -604,7 +604,15 @@ namespace ERN_Builder.ViewModel.Graphs
                 RefreshGraph();
 
                 var nodes = Graph.Nodes.ToList();
-                var edges = _mapper.Map<List<Model.Graph.Edge>>(Graph.Edges);
+                var edges = Graph.Edges.Select(e => new Model.Graph.Edge
+                {
+                    Id = e.Id,
+                    Source = e.Source,
+                    Target = e.Target,
+                    Distance = (int)Math.Round(e.Weight),
+                    Capacity = (int)Math.Round(e.Weight),
+                    GraphId = e.GraphId
+                }).ToList();
 
                 if (CurrentMode == GraphMode.Search)
                 {
