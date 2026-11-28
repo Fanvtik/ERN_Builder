@@ -10,7 +10,8 @@ namespace ERN_Builder.Mapping
 
 			CreateMap<Graph, GraphDTO>();
 			CreateMap<GraphDTO, Graph>();
-		}
+            CreateMap<Edge, EdgeDTO>().ReverseMap();
+        }
 
 	}
 }

@@ -9,39 +9,42 @@ using System.Threading.Tasks;
 
 namespace ERN_Builder.Service.Graph
 {
-	public static class GraphDrawingFactory
-	{
-		public static Microsoft.Msagl.Drawing.Graph Create(GraphDTO model)
-		{
-		var graph = new Microsoft.Msagl.Drawing.Graph("Graph")
-			{
-				Attr =
-			{
-				LayerDirection = LayerDirection.LR
-			}
-			};
+    public static class GraphDrawingFactory
+    {
+        public static Microsoft.Msagl.Drawing.Graph Create(GraphDTO model)
+        {
+            var graph = new Microsoft.Msagl.Drawing.Graph("Graph")
+            {
+                Attr =
+            {
+                LayerDirection = LayerDirection.LR,
 
-			// Создаём вершины
-			foreach (var nodeModel in model.Nodes)
-			{
-				var node = graph.AddNode(nodeModel.Id);
 
-				node.LabelText = nodeModel.Label;
+            }
+            };
 
-				GraphStyler.SetDefaultNodeStyle(node);
-			}
+            // Создаём вершины
+            foreach (var nodeModel in model.Nodes)
+            {
+                var node = graph.AddNode(nodeModel.Id);
 
-			// Создаём рёбра
-			foreach (var edgeModel in model.Edges)
-			{
-				var edge = graph.AddEdge(
-					edgeModel.Source,
-					edgeModel.Target);
+                node.LabelText = nodeModel.Label;
 
-				GraphStyler.SetDefaultEdgeStyle(edge);
-			}
+                GraphStyler.SetDefaultNodeStyle(node);
+            }
 
-			return graph;
-		}
-	}
+            // Создаём рёбра
+            foreach (var edgeModel in model.Edges)
+            {
+                var edge = graph.AddEdge(
+        edgeModel.Source,
+        edgeModel.Weight.ToString(),
+        edgeModel.Target);
+
+                GraphStyler.SetDefaultEdgeStyle(edge);
+            }
+
+            return graph;
+        }
+    }
 }
