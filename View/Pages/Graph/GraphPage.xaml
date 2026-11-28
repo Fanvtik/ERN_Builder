@@ -163,6 +163,22 @@
                               FontWeight="SemiBold"
                               Foreground="#1E293B"
                               Cursor="Hand"/>
+
+                    <TextBlock Text="Вага:"
+                               VerticalAlignment="Center"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="#475569"
+                               Margin="16,0,6,0"/>
+
+                    <TextBox Text="{Binding EdgeWeight, UpdateSourceTrigger=PropertyChanged}"
+                             Width="56"
+                             Height="30"
+                             VerticalContentAlignment="Center"
+                             HorizontalContentAlignment="Center"
+                             FontSize="13"
+                             BorderBrush="#CBD5E1"
+                             BorderThickness="1"/>
                 </StackPanel>
 
                 <!-- Права частина: бейдж поточного статусу -->

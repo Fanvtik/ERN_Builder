@@ -4,16 +4,18 @@ using System.Collections.ObjectModel;
 
 namespace ERN_Builder.DTO.Graph
 {
-	public partial class GraphDTO:ObservableObject
-	{
+    public partial class GraphDTO : ObservableObject
+    {
+        [ObservableProperty]
+        int id;
 
-		[ObservableProperty]
-		int id;
-		[ObservableProperty]
-		string name;
-		[ObservableProperty]
-		private ObservableCollection<Node> nodes;
-		[ObservableProperty]
-		private ObservableCollection<Edge> edges;
-	}
+        [ObservableProperty]
+        string name = "";
+
+        [ObservableProperty]
+        private ObservableCollection<Node> nodes = new();
+
+        [ObservableProperty]
+        private ObservableCollection<EdgeDTO> edges = new();
+    }
 }

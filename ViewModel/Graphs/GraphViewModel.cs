@@ -30,6 +30,9 @@ namespace ERN_Builder.ViewModel.Graphs
         [ObservableProperty]
         private bool isCreateEdgeMode;
 
+        [ObservableProperty]
+        private string edgeWeight = "1";
+
         public GraphViewModel(GraphService service, IMapper mapper)
         {
             _service = service;
@@ -109,8 +112,17 @@ namespace ERN_Builder.ViewModel.Graphs
                 return;
             }
 
-            AddEdgeInternal(sourceId, targetId);
-            Status = $"Додано ребро: {sourceId} → {targetId}";
+            if (!double.TryParse(EdgeWeight.Replace(',', '.'),
+                    System.Globalization.NumberStyles.Any,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out double weight) || weight <= 0)
+            {
+                Status = "Введіть коректну вагу (> 0)";
+                return;
+            }
+            
+            AddEdgeInternal(sourceId, targetId, weight);
+            Status = $"Додано ребро: {sourceId} → {targetId} (вага: {weight})";
         }
 
         [RelayCommand]
@@ -183,7 +195,7 @@ namespace ERN_Builder.ViewModel.Graphs
             RefreshGraph();
         }
 
-        private void AddEdgeInternal(string source, string target)
+        private void AddEdgeInternal(string source, string target, double weight = 1)
         {
             if (Graph == null) return;
 
@@ -192,10 +204,12 @@ namespace ERN_Builder.ViewModel.Graphs
 
             if (exists) return;
 
-            Graph.Edges.Add(new Model.Graph.Edge
+            Graph.Edges.Add(new EdgeDTO
             {
                 Source = source,
-                Target = target
+                Target = target,
+                Weight = weight,
+                GraphId = Graph.Id
             });
             RefreshGraph();
         }
@@ -259,9 +273,9 @@ namespace ERN_Builder.ViewModel.Graphs
             Graph.Nodes.Add(new Model.Graph.Node { Id = n2, Label = "N2", GraphId = Graph.Id });
             Graph.Nodes.Add(new Model.Graph.Node { Id = n3, Label = "N3", GraphId = Graph.Id });
 
-            Graph.Edges.Add(new Model.Graph.Edge { Source = center, Target = n1 });
-            Graph.Edges.Add(new Model.Graph.Edge { Source = center, Target = n2 });
-            Graph.Edges.Add(new Model.Graph.Edge { Source = center, Target = n3 });
+            Graph.Edges.Add(new EdgeDTO { Source = center, Target = n1, Weight = 1, GraphId = Graph.Id });
+            Graph.Edges.Add(new EdgeDTO { Source = center, Target = n2, Weight = 1, GraphId = Graph.Id });
+            Graph.Edges.Add(new EdgeDTO { Source = center, Target = n3, Weight = 1, GraphId = Graph.Id });
 
             _nodeCounter = Graph.Nodes.Count;
             SelectedNode = null;

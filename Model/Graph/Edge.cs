@@ -9,6 +9,7 @@
         public int MaxFlow { get; set; }
 		public int GraphId { get; set; }
 		public Graph Graph { get; set; } = default!;
+        public double Weight { get; set; } = 1;
 
-	}
+    }
 }
