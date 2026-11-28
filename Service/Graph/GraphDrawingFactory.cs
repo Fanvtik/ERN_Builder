@@ -60,7 +60,7 @@ namespace ERN_Builder.Service.Graph
 
             foreach (var nodeModel in model.Nodes)
             {
-                var node = graph.AddNode(nodeModel.Id);
+                var node = graph.AddNode(nodeModel.VertexId);
                 node.LabelText = nodeModel.Label;
                 GraphStyler.SetDefaultNodeStyle(node);
             }

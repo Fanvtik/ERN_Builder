@@ -10,14 +10,16 @@ namespace ERN_Builder.ViewModel.Graphs
 {
     public enum GraphMode
     {
-        None,    // 0 — Нічого не показувати
-        Search,  // 1 — Дистанція
-        MaxFlow  // 2 — Потік
+        None,       // 0 — Нічого (показує прив'язані знаки)
+        CreateEdge, // 1 — Створення ребер
+        Search,     // 2 — Дистанція (Дейкстра)
+        MaxFlow     // 3 — Потік (Едмондс–Карп)
     }
 
     public partial class GraphViewModel : ObservableObject
     {
         private readonly Dictionary<string, Sign> _attachedSigns = new();
+        private readonly Stack<(List<Model.Graph.Node> Nodes, List<EdgeDTO> Edges)> _undoStack = new();
         readonly GraphService _service;
         private readonly IMapper _mapper;
         int _nodeCounter = 0;
@@ -35,21 +37,31 @@ namespace ERN_Builder.ViewModel.Graphs
         private string selectedEdgeWeight = "";
 
         [ObservableProperty]
+        private Model.Graph.Node? startNode;
+
+        [ObservableProperty]
+        private Model.Graph.Node? endNode;
+
+        [ObservableProperty]
         private Microsoft.Msagl.Drawing.Node? selectedNode;
 
         [ObservableProperty]
         private string status = "Граф порожній";
 
         [ObservableProperty]
-        private bool isCreateEdgeMode;
-
-        [ObservableProperty]
         private string edgeWeight = "1";
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsCreateEdgeMode))]
+        [NotifyPropertyChangedFor(nameof(IsNoneMode))]
         [NotifyPropertyChangedFor(nameof(WeightLabel))]
         [NotifyPropertyChangedFor(nameof(WeightUnit))]
+        [NotifyPropertyChangedFor(nameof(AlgorithmTitle))]
+        [NotifyPropertyChangedFor(nameof(AlgorithmButtonText))]
         private GraphMode currentMode = GraphMode.None;
+
+        public bool IsCreateEdgeMode => CurrentMode == GraphMode.CreateEdge;
+        public bool IsNoneMode => CurrentMode == GraphMode.None;
 
         public string WeightLabel => CurrentMode switch
         {
@@ -65,6 +77,20 @@ namespace ERN_Builder.ViewModel.Graphs
             _ => ""
         };
 
+        public string AlgorithmTitle => CurrentMode switch
+        {
+            GraphMode.Search => "АЛГОРИТМ ДЕЙКСТРИ",
+            GraphMode.MaxFlow => "АЛГОРИТМ ЕДМОНДСА–КАРПА",
+            _ => "АЛГОРИТМИ"
+        };
+
+        public string AlgorithmButtonText => CurrentMode switch
+        {
+            GraphMode.Search => "Знайти шлях (Дейкстра)",
+            GraphMode.MaxFlow => "Макс. потік (Едмондс–Карп)",
+            _ => "Оберіть режим (Дистанція / Потік)"
+        };
+
         public GraphViewModel(GraphService service, IMapper mapper)
         {
             _service = service;
@@ -77,8 +103,9 @@ namespace ERN_Builder.ViewModel.Graphs
 
             Status = value switch
             {
-                GraphMode.Search => "Відображення: Дистанція",
-                GraphMode.MaxFlow => "Відображення: Потік",
+                GraphMode.CreateEdge => "Режим: Створення ребер",
+                GraphMode.Search => "Відображення: Дистанція (Дейкстра)",
+                GraphMode.MaxFlow => "Відображення: Потік (Едмондс–Карп)",
                 _ => "Відображення: Нічого"
             };
         }
@@ -95,6 +122,53 @@ namespace ERN_Builder.ViewModel.Graphs
                 if (msaglNode != null)
                     msaglNode.UserData = pair.Value;
             }
+        }
+
+        private void SaveUndoState()
+        {
+            if (Graph == null) return;
+
+            var nodesCopy = Graph.Nodes.Select(n => new Model.Graph.Node
+            {
+                Id = n.Id,
+                VertexId = n.VertexId,
+                Label = n.Label,
+                GraphId = n.GraphId
+            }).ToList();
+
+            var edgesCopy = Graph.Edges.Select(e => new EdgeDTO
+            {
+                Id = e.Id,
+                Source = e.Source,
+                Target = e.Target,
+                Weight = e.Weight,
+                GraphId = e.GraphId
+            }).ToList();
+
+            _undoStack.Push((nodesCopy, edgesCopy));
+        }
+
+        [RelayCommand]
+        private void Undo()
+        {
+            if (Graph == null || _undoStack.Count == 0)
+            {
+                Status = "Немає дій для скасування";
+                return;
+            }
+
+            var (nodes, edges) = _undoStack.Pop();
+
+            Graph.Nodes.Clear();
+            foreach (var n in nodes) Graph.Nodes.Add(n);
+
+            Graph.Edges.Clear();
+            foreach (var e in edges) Graph.Edges.Add(e);
+
+            SelectedNode = null;
+            SelectedEdge = null;
+            RefreshGraph();
+            Status = "Останню дію скасовано (Ctrl+Z)";
         }
 
         private (string Id, string Label) GenerateUniqueNode(string prefix)
@@ -119,6 +193,7 @@ namespace ERN_Builder.ViewModel.Graphs
                 throw new Exception("Graph was not Found");
 
             _attachedSigns.Clear();
+            _undoStack.Clear();
             Graph = _mapper.Map<GraphDTO>(loadedGraph);
             _nodeCounter = Graph.Nodes.Count;
             RefreshGraph();
@@ -165,6 +240,7 @@ namespace ERN_Builder.ViewModel.Graphs
                 return;
             }
 
+            SaveUndoState();
             AddEdgeInternal(sourceId, targetId, weight);
             Status = $"Додано ребро: {sourceId} → {targetId} (вага: {weight})";
         }
@@ -185,6 +261,9 @@ namespace ERN_Builder.ViewModel.Graphs
                     (e.Source == targetId && e.Target == sourceId))
                 .ToList();
 
+            if (edgesToRemove.Count == 0) return;
+
+            SaveUndoState();
             foreach (var edge in edgesToRemove)
                 Graph.Edges.Remove(edge);
 
@@ -197,11 +276,13 @@ namespace ERN_Builder.ViewModel.Graphs
         {
             if (Graph == null) return;
 
+            SaveUndoState();
             Graph.Nodes.Clear();
             Graph.Edges.Clear();
             _attachedSigns.Clear();
             _nodeCounter = 0;
             SelectedNode = null;
+            SelectedEdge = null;
 
             RefreshGraph();
             Status = "Граф очищено";
@@ -263,6 +344,8 @@ namespace ERN_Builder.ViewModel.Graphs
         {
             if (Graph == null) return;
 
+            SaveUndoState();
+
             if (SelectedNode == null)
             {
                 var (id, label) = GenerateUniqueNode("N");
@@ -291,6 +374,7 @@ namespace ERN_Builder.ViewModel.Graphs
                 return;
             }
 
+            SaveUndoState();
             string removedId = SelectedNode.Id;
             RemoveNode(removedId);
             SelectedNode = null;
@@ -302,6 +386,7 @@ namespace ERN_Builder.ViewModel.Graphs
         {
             if (Graph == null) return;
 
+            SaveUndoState();
             Graph.Nodes.Clear();
             Graph.Edges.Clear();
             _attachedSigns.Clear();
@@ -484,9 +569,103 @@ namespace ERN_Builder.ViewModel.Graphs
                 return;
             }
 
+            SaveUndoState();
             SelectedEdge.Weight = newWeight;
             RefreshGraph();
             Status = $"{WeightLabel} {SelectedEdge.Source} → {SelectedEdge.Target} змінено на {newWeight}";
+        }
+
+        [RelayCommand]
+        private void RunAlgorithm()
+        {
+            if (Graph == null) return;
+
+            if (CurrentMode != GraphMode.Search && CurrentMode != GraphMode.MaxFlow)
+            {
+                Status = "Оберіть режим: Дистанція (Дейкстра) або Потік (Едмондс–Карп)";
+                return;
+            }
+
+            if (StartNode == null || EndNode == null)
+            {
+                Status = "Оберіть початкову та кінцеву вершини";
+                return;
+            }
+
+            if (StartNode.VertexId == EndNode.VertexId)
+            {
+                Status = "Початкова і кінцева вершини мають бути різними";
+                return;
+            }
+
+            try
+            {
+                // Скидаємо попереднє підсвічування
+                RefreshGraph();
+
+                var nodes = Graph.Nodes.ToList();
+                var edges = _mapper.Map<List<Model.Graph.Edge>>(Graph.Edges);
+
+                if (CurrentMode == GraphMode.Search)
+                {
+                    var result = DijkstraService.FindShortestPath(
+                        nodes,
+                        edges,
+                        StartNode.VertexId,
+                        EndNode.VertexId);
+
+                    if (result.TotalWeight == null || result.Path == null || result.Path.Count == 0)
+                    {
+                        Status = $"Шлях від {StartNode.Label} до {EndNode.Label} не знайдено";
+                        return;
+                    }
+
+                    // Підсвічуємо вершини знайденого шляху
+                    foreach (var vertexId in result.Path)
+                    {
+                        var msaglNode = GraphContainer.FindNode(vertexId);
+                        if (msaglNode != null)
+                        {
+                            msaglNode.Attr.FillColor = Color.LightGreen;
+                            msaglNode.Attr.Color = Color.DarkGreen;
+                        }
+                    }
+
+                    // Підсвічуємо ребра шляху
+                    for (int i = 0; i < result.Path.Count - 1; i++)
+                    {
+                        var msaglEdge = GraphContainer.Edges.FirstOrDefault(e =>
+                            e.Source == result.Path[i] && e.Target == result.Path[i + 1]);
+
+                        if (msaglEdge != null)
+                        {
+                            msaglEdge.Attr.Color = Color.DarkGreen;
+                            msaglEdge.Attr.LineWidth = 3;
+                        }
+                    }
+
+                    // Форсуємо перемальовування MSAGL
+                    var updated = GraphContainer;
+                    GraphContainer = null!;
+                    GraphContainer = updated;
+
+                    Status = $"Найкоротший шлях: {result.TotalWeight} м ({string.Join(" → ", result.Path)})";
+                }
+                else if (CurrentMode == GraphMode.MaxFlow)
+                {
+                    double maxFlow = MaxFlowService.Calculate(
+                        nodes,
+                        edges,
+                        StartNode.VertexId,
+                        EndNode.VertexId);
+
+                    Status = $"Максимальний потік ({StartNode.Label} → {EndNode.Label}): {maxFlow}";
+                }
+            }
+            catch (Exception ex)
+            {
+                Status = $"Помилка: {ex.Message}";
+            }
         }
     }
 }

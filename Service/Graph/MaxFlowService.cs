@@ -13,7 +13,7 @@ namespace ERN_Builder.Service.Graph
 	   List<Node> nodes,
 	   List<Edge> edges,
 	   string sourceId,
-	   string sinkId)
+	   string sinkId)//вот что надо пердавать
 		{
 			if (sourceId == sinkId)
 				throw new ArgumentException("Source and sink must differ");
