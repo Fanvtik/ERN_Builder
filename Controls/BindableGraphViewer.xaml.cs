@@ -74,38 +74,6 @@ namespace ERN_Builder.Controls
             Loaded += (_, _) => UpdateGraph();
         }
 
-        private void OnViewerMouseDown(object? sender, MsaglMouseEventArgs e)
-        {
-            if (!e.LeftButtonIsPressed)
-                return;
-
-            if (_viewer.ObjectUnderMouseCursor?.DrawingObject is Node node)
-            {
-                SelectedNode = node;
-
-                if (IsCreateEdgeMode)
-                {
-                    if (_firstNodeId == null)
-                    {
-                        _firstNodeId = node.Id;
-                    }
-                    else
-                    {
-                        var pair = new[] { _firstNodeId, node.Id };
-                        _firstNodeId = null;
-
-                        if (AddEdgeCommand?.CanExecute(pair) == true)
-                            AddEdgeCommand.Execute(pair);
-                    }
-                }
-            }
-            else
-            {
-                SelectedNode = null;
-                _firstNodeId = null;
-            }
-        }
-
         private static void OnIsCreateEdgeModeChanged(
             DependencyObject d,
             DependencyPropertyChangedEventArgs e)
@@ -126,6 +94,65 @@ namespace ERN_Builder.Controls
                 return;
 
             _viewer.Graph = GraphSource;
+        }
+
+        public static readonly DependencyProperty EditEdgeCommandProperty =
+    DependencyProperty.Register(
+        nameof(EditEdgeCommand),
+        typeof(ICommand),
+        typeof(BindableGraphViewer),
+        new PropertyMetadata(null));
+
+        public ICommand? EditEdgeCommand
+        {
+            get => (ICommand?)GetValue(EditEdgeCommandProperty);
+            set => SetValue(EditEdgeCommandProperty, value);
+        }
+
+        private void OnViewerMouseDown(object? sender, MsaglMouseEventArgs e)
+        {
+            if (!e.LeftButtonIsPressed)
+                return;
+
+            var drawingObj = _viewer.ObjectUnderMouseCursor?.DrawingObject;
+
+            if (drawingObj is Node node)
+            {
+                SelectedNode = node;
+
+                if (IsCreateEdgeMode)
+                {
+                    if (_firstNodeId == null)
+                    {
+                        _firstNodeId = node.Id;
+                    }
+                    else
+                    {
+                        var pair = new[] { _firstNodeId, node.Id };
+                        _firstNodeId = null;
+
+                        Dispatcher.BeginInvoke(() =>
+                        {
+                            if (AddEdgeCommand?.CanExecute(pair) == true)
+                                AddEdgeCommand.Execute(pair);
+                        });
+                    }
+                }
+            }
+            else if (drawingObj is Edge edge && !IsCreateEdgeMode)
+            {
+                var pair = new[] { edge.Source, edge.Target };
+                Dispatcher.BeginInvoke(() =>
+                {
+                    if (EditEdgeCommand?.CanExecute(pair) == true)
+                        EditEdgeCommand.Execute(pair);
+                });
+            }
+            else
+            {
+                SelectedNode = null;
+                _firstNodeId = null;
+            }
         }
     }
 }
