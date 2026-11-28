@@ -24,10 +24,10 @@ namespace ERN_Builder.Service.Graph
 			}
 			};
 
-			// Создаём вершины
-			foreach (var nodeModel in model.Nodes)
-			{
-				var node = graph.AddNode(nodeModel.Id);
+            // Создаём вершины
+            foreach (var nodeModel in model.Nodes)
+            {
+                var node = graph.AddNode(nodeModel.VertexId);
 
 				node.LabelText = nodeModel.Label;
 

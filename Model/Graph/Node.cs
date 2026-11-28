@@ -2,8 +2,8 @@
 {
 	public class Node
 	{
-		public string Id { get; set; }
-
+		public int Id { get; set; }
+		public string VertexId { get; set; }
 		public string Label { get; set; } = "";
 
 		public string Address { get; set; } = "";

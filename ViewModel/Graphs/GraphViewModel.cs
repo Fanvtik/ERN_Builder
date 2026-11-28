@@ -106,7 +106,7 @@ namespace ERN_Builder.ViewModel.Graphs
                 int num = _nodeCounter++;
                 label = $"{prefix}{num}";
                 id = $"G{Graph!.Id}_{label}";
-            } while (Graph!.Nodes.Any(n => n.Id == id));
+            } while (Graph!.Nodes.Any(n => n.VertexId == id));
 
             return (id, label);
         }
@@ -142,8 +142,8 @@ namespace ERN_Builder.ViewModel.Graphs
                 return;
             }
 
-            if (!Graph.Nodes.Any(n => n.Id == sourceId) ||
-                !Graph.Nodes.Any(n => n.Id == targetId))
+            if (!Graph.Nodes.Any(n => n.VertexId == sourceId) ||
+                !Graph.Nodes.Any(n => n.VertexId == targetId))
                 return;
 
             bool exists = Graph.Edges.Any(e =>
@@ -209,12 +209,12 @@ namespace ERN_Builder.ViewModel.Graphs
 
         private void AddNode(string id, string label)
         {
-            if (Graph == null || Graph.Nodes.Any(n => n.Id == id))
+            if (Graph == null || Graph.Nodes.Any(n => n.VertexId == id))
                 return;
 
             Graph.Nodes.Add(new Model.Graph.Node
             {
-                Id = id,
+                VertexId = id,
                 Label = label,
                 GraphId = Graph.Id
             });
@@ -225,7 +225,7 @@ namespace ERN_Builder.ViewModel.Graphs
         {
             if (Graph == null) return;
 
-            var nodesToRemove = Graph.Nodes.Where(n => n.Id == id).ToList();
+            var nodesToRemove = Graph.Nodes.Where(n => n.VertexId == id).ToList();
             foreach (var node in nodesToRemove)
                 Graph.Nodes.Remove(node);
 
@@ -312,10 +312,10 @@ namespace ERN_Builder.ViewModel.Graphs
             string n2 = $"{p}N2";
             string n3 = $"{p}N3";
 
-            Graph.Nodes.Add(new Model.Graph.Node { Id = center, Label = "C0", GraphId = Graph.Id });
-            Graph.Nodes.Add(new Model.Graph.Node { Id = n1, Label = "N1", GraphId = Graph.Id });
-            Graph.Nodes.Add(new Model.Graph.Node { Id = n2, Label = "N2", GraphId = Graph.Id });
-            Graph.Nodes.Add(new Model.Graph.Node { Id = n3, Label = "N3", GraphId = Graph.Id });
+            Graph.Nodes.Add(new Model.Graph.Node { VertexId = center, Label = "C0", GraphId = Graph.Id });
+            Graph.Nodes.Add(new Model.Graph.Node { VertexId = n1, Label = "N1", GraphId = Graph.Id });
+            Graph.Nodes.Add(new Model.Graph.Node { VertexId = n2, Label = "N2", GraphId = Graph.Id });
+            Graph.Nodes.Add(new Model.Graph.Node { VertexId = n3, Label = "N3", GraphId = Graph.Id });
 
             Graph.Edges.Add(new EdgeDTO { Source = center, Target = n1, Weight = 1, GraphId = Graph.Id });
             Graph.Edges.Add(new EdgeDTO { Source = center, Target = n2, Weight = 1, GraphId = Graph.Id });
@@ -416,15 +416,15 @@ namespace ERN_Builder.ViewModel.Graphs
             if (dialog.ShowDialog() != true || listBox.SelectedItem is not Sign selectedSign)
                 return;
 
-            var nodeModel = Graph.Nodes.FirstOrDefault(n => n.Id == SelectedNode.Id);
+            var nodeModel = Graph.Nodes.FirstOrDefault(n => n.VertexId == SelectedNode.Id);
             if (nodeModel != null)
             {
-                _attachedSigns[nodeModel.Id] = selectedSign;
+                _attachedSigns[nodeModel.VertexId] = selectedSign;
                 string baseLabel = nodeModel.Label.Split('\n')[0];
                 nodeModel.Label = $"{baseLabel}\n№{selectedSign.Number}";
                 RefreshGraph();
 
-                var updatedNode = GraphContainer.FindNode(nodeModel.Id);
+                var updatedNode = GraphContainer.FindNode(nodeModel.VertexId);
                 if (updatedNode != null)
                 {
                     updatedNode.UserData = selectedSign;
