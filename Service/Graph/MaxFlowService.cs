@@ -89,13 +89,13 @@ namespace ERN_Builder.Service.Graph
 
 			foreach (var node in nodes)
 			{
-				var key = (current, node.Id);
+				var key = (current, node.VertexId);
 
-				if (!visited.Contains(node.Id) &&
+				if (!visited.Contains(node.VertexId) &&
 					residual.GetValueOrDefault(key) > 0)
 				{
 					if (FindPath(
-						node.Id,
+						node.VertexId,
 						sink,
 						nodes,
 						residual,

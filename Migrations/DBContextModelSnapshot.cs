@@ -22,13 +22,13 @@ namespace ERN_Builder.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("Capacity")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Distance")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("GraphId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("MaxFlow")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Source")
@@ -66,8 +66,9 @@ namespace ERN_Builder.Migrations
 
             modelBuilder.Entity("ERN_Builder.Model.Graph.Node", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("TEXT");
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Address")
                         .IsRequired()
@@ -77,6 +78,10 @@ namespace ERN_Builder.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Label")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("VertexId")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -137,8 +142,8 @@ namespace ERN_Builder.Migrations
 
             modelBuilder.Entity("NodeSign", b =>
                 {
-                    b.Property<string>("NodesId")
-                        .HasColumnType("TEXT");
+                    b.Property<int>("NodesId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("SignsId")
                         .HasColumnType("INTEGER");

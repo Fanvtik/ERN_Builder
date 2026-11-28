@@ -13,13 +13,13 @@ namespace ERN_Builder.Service.Graph
 			string targetId)
 		{
 			var distances = nodes.ToDictionary(
-				n => n.Id,
+				n => n.VertexId,
 				_ => double.PositiveInfinity);
 
 			var previous = new Dictionary<string, string>();
 
 			var unvisited = new HashSet<string>(
-				nodes.Select(n => n.Id));
+				nodes.Select(n => n.VertexId));
 
 			distances[sourceId] = 0;
 
