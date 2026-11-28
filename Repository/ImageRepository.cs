@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ERN_Builder.Interface.Repository;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -7,10 +8,10 @@ using System.Threading.Tasks;
 
 namespace ERN_Builder.Service
 {
-	public class ImageService
+    public class ImageRepository:IImageRepository
 	{
 		readonly string _dir;
-		public ImageService()
+		public ImageRepository()
 		{
 			string appDirectory = Path.Combine(
 			  Environment.GetFolderPath(

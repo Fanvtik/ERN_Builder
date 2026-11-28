@@ -15,11 +15,15 @@ using Microsoft.Extensions.Hosting;
 using System.IO;
 using System.Windows;
 using ERN_Builder.View.Pages.Graph;
+using ERN_Builder.Interface.Repository;
+using ERN_Builder.Interface.Navigation;
+using ERN_Builder.Interface.Dialog;
+using ERN_Builder.Service.Dialog;
 
 
 namespace ERN_Builder
 {
-	public partial class App : Application
+    public partial class App : Application
 	{
 		private readonly IHost _host;
 
@@ -43,6 +47,7 @@ namespace ERN_Builder
 					services.AddTransient<DataSeeder>();
 
 					services.AddSingleton<INavigationService, NavigationService>();
+					services.AddSingleton<IImageRepository,ImageRepository>();
 					
 					services.AddAutoMapper(cfg =>
 					{
@@ -50,32 +55,36 @@ namespace ERN_Builder
 						cfg.AddProfile<GraphProfile>();
 					});
 
-					services.AddTransient<ImageService>();
 
 					services.AddTransient<MainWindow>();
 					services.AddTransient<MainViewModel>();
 
+					services.AddTransient<GraphListPage>();
+					services.AddTransient<GraphListViewModel>();
 
-                    services.AddTransient<GraphPage>();
+					services.AddTransient<GraphPage>();
 					services.AddTransient<GraphViewModel>();
-					services.AddTransient<GraphService>();
+					services.AddTransient<IAttachDialog, AttachDailogService>();
+
+					services.AddTransient<IGraphRepository,GraphRepository>();
 
 					services.AddTransient<SignPage>();
-					services.AddTransient<SignService>();
 					services.AddTransient<SignViewModel>();
 
 					services.AddTransient<SignEditPage>();
 					services.AddTransient<SignEditViewModel>();
 
+					services.AddTransient<ISignRepository,SignRepository>();
+
                     services.AddTransient<CategoryPage>();
 					services.AddTransient<SignCategoriesViewModel>();
-                    services.AddTransient<SignCategoryService>();
 
                     services.AddTransient<CategoryEditPage>();
                     services.AddTransient<CategoryEditViewModel>();
 
-                    services.AddTransient<GraphListPage>();
-                    services.AddTransient<GraphListViewModel>();
+                    services.AddTransient<ISignCategoryRepository,SignCategoryRepository>();
+
+                  
 
                 })
 				.Build();

@@ -1,13 +1,14 @@
 ﻿using ERN_Builder.Data;
+using ERN_Builder.Interface.Repository;
 using ERN_Builder.Model.Sign;
 using Microsoft.EntityFrameworkCore;
 
 namespace ERN_Builder.Service
 {
-    public class SignCategoryService
+    public class SignCategoryRepository:ISignCategoryRepository
     {
         private readonly DBContext _context;
-        public SignCategoryService(DBContext context)
+        public SignCategoryRepository(DBContext context)
         {
             _context = context; 
         }
@@ -19,15 +20,15 @@ namespace ERN_Builder.Service
 		{
 			return await _context.SignCategories.FirstOrDefaultAsync(x => x.Id == id);
 		}
-		public async Task AddAsync(SignCategory sign)
+		public async Task AddAsync(SignCategory entity)
 		{
-			_context.SignCategories.Add(sign);
+			_context.SignCategories.Add(entity);
 			await _context.SaveChangesAsync();
 		}
-		public async Task UpdateAsync(Sign updatedSignCategory)
+		public async Task UpdateAsync(SignCategory updatedEntity)
 		{
 			var sign = await _context.SignCategories
-				.FindAsync(updatedSignCategory.Id);
+				.FindAsync(updatedEntity.Id);
 
 			if (sign is null)
 				throw new NullReferenceException(nameof(sign));
@@ -45,6 +46,5 @@ namespace ERN_Builder.Service
 			_context.SignCategories.Remove(sign);
 			await _context.SaveChangesAsync();
 		}
-
 	}
 }

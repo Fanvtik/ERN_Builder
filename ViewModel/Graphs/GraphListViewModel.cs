@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using ERN_Builder.Service;
+using ERN_Builder.Interface.Navigation;
+using ERN_Builder.Interface.Repository;
 using ERN_Builder.Service.Graph;
 using ERN_Builder.View.Pages.Sign;
 using System.Collections.ObjectModel;
@@ -10,7 +11,7 @@ namespace ERN_Builder.ViewModel.Graphs
 {
     public partial class GraphListViewModel : ObservableObject
     {
-        private readonly GraphService _graphService;
+        private readonly IGraphRepository _graphService;
         private readonly INavigationService _navigationService;
 
         [ObservableProperty]
@@ -20,7 +21,7 @@ namespace ERN_Builder.ViewModel.Graphs
         private Model.Graph.Graph? selectedGraph;
 
         public GraphListViewModel(
-            GraphService graphService,
+            IGraphRepository graphService,
             INavigationService navigationService)
         {
             _graphService = graphService;

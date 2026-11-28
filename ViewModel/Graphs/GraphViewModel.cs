@@ -2,6 +2,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ERN_Builder.DTO.Graph;
+using ERN_Builder.Interface.Dialog;
+using ERN_Builder.Interface.Repository;
 using ERN_Builder.Model.Sign;
 using ERN_Builder.Service.Graph;
 using Microsoft.Msagl.Drawing;
@@ -20,8 +22,9 @@ namespace ERN_Builder.ViewModel.Graphs
     {
         private readonly Dictionary<string, Sign> _attachedSigns = new();
         private readonly Stack<(List<Model.Graph.Node> Nodes, List<EdgeDTO> Edges)> _undoStack = new();
-        readonly GraphService _service;
-        private readonly IMapper _mapper;
+        readonly IGraphRepository _service;
+		private readonly IAttachDialog _dialogService;
+		private readonly IMapper _mapper;
         int _nodeCounter = 0;
 
         [ObservableProperty]
@@ -91,10 +94,11 @@ namespace ERN_Builder.ViewModel.Graphs
             _ => "Оберіть режим (Дистанція / Потік)"
         };
 
-        public GraphViewModel(GraphService service, IMapper mapper)
+        public GraphViewModel(IGraphRepository service, IMapper mapper,IAttachDialog attachDialog) 
         {
             _service = service;
             _mapper = mapper;
+            _dialogService= attachDialog;
         }
 
         partial void OnCurrentModeChanged(GraphMode value)
@@ -434,93 +438,47 @@ namespace ERN_Builder.ViewModel.Graphs
         }
 
         [RelayCommand]
-        private void AttachSign()
-        {
-            if (Graph == null || SelectedNode == null)
-            {
-                Status = "Оберіть вершину";
-                return;
-            }
+		private async Task AttachSign()
+		{
+			if (Graph == null || SelectedNode == null)
+			{
+				Status = "Оберіть вершину";
+				return;
+			}
 
-            using var db = new ERN_Builder.Data.DBContextFactory().CreateDbContext(Array.Empty<string>());
-            var signs = db.Signs.ToList();
+			string nodeId = SelectedNode.Id;
 
-            if (signs.Count == 0)
-            {
-                Status = "У базі немає жодного знака";
-                return;
-            }
+			var selectedSign = await _dialogService.ShowAsync();
 
-            var dialog = new System.Windows.Window
-            {
-                Title = $"Оберіть знак для вершини {SelectedNode.Id}",
-                Width = 360,
-                Height = 400,
-                WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner,
-                Owner = System.Windows.Application.Current?.MainWindow,
-                ResizeMode = System.Windows.ResizeMode.NoResize
-            };
+			if (selectedSign == null)
+				return;
 
-            var grid = new System.Windows.Controls.Grid { Margin = new System.Windows.Thickness(14) };
-            grid.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = new System.Windows.GridLength(1, System.Windows.GridUnitType.Star) });
-            grid.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = System.Windows.GridLength.Auto });
+			var nodeModel = Graph.Nodes
+				.FirstOrDefault(n => n.VertexId == nodeId);
 
-            var listBox = new System.Windows.Controls.ListBox
-            {
-                ItemsSource = signs,
-                DisplayMemberPath = nameof(Sign.Name),
-                FontSize = 14
-            };
-            System.Windows.Controls.Grid.SetRow(listBox, 0);
+			if (nodeModel == null)
+				return;
 
-            var okBtn = new System.Windows.Controls.Button
-            {
-                Content = "Додати",
-                Height = 32,
-                Margin = new System.Windows.Thickness(0, 10, 0, 0),
-                IsDefault = true
-            };
+			_attachedSigns[nodeModel.VertexId] = selectedSign;
 
-            okBtn.Click += (_, _) =>
-            {
-                if (listBox.SelectedItem != null)
-                    dialog.DialogResult = true;
-            };
+			string baseLabel = nodeModel.Label.Split('\n')[0];
 
-            listBox.MouseDoubleClick += (_, _) =>
-            {
-                if (listBox.SelectedItem != null)
-                    dialog.DialogResult = true;
-            };
-            System.Windows.Controls.Grid.SetRow(okBtn, 1);
+			nodeModel.Label = $"{baseLabel}\n№{selectedSign.Number}";
 
-            grid.Children.Add(listBox);
-            grid.Children.Add(okBtn);
-            dialog.Content = grid;
+			RefreshGraph();
 
-            if (dialog.ShowDialog() != true || listBox.SelectedItem is not Sign selectedSign)
-                return;
+			var updatedNode = GraphContainer.FindNode(nodeModel.VertexId);
 
-            var nodeModel = Graph.Nodes.FirstOrDefault(n => n.VertexId == SelectedNode.Id);
-            if (nodeModel != null)
-            {
-                _attachedSigns[nodeModel.VertexId] = selectedSign;
-                string baseLabel = nodeModel.Label.Split('\n')[0];
-                nodeModel.Label = $"{baseLabel}\n№{selectedSign.Number}";
-                RefreshGraph();
+			if (updatedNode != null)
+			{
+				updatedNode.UserData = selectedSign;
+				SelectedNode = updatedNode;
+			}
 
-                var updatedNode = GraphContainer.FindNode(nodeModel.VertexId);
-                if (updatedNode != null)
-                {
-                    updatedNode.UserData = selectedSign;
-                    SelectedNode = updatedNode;
-                }
-            }
+			Status = $"До вершини {nodeId} прив'язано знак \"{selectedSign.Name}\"";
+		}
 
-            Status = $"До вершини {SelectedNode?.Id} прив'язано знак \"{selectedSign.Name}\"";
-        }
-
-        [RelayCommand]
+		[RelayCommand]
         private async Task SaveGraphAsync()
         {
             if (Graph == null) return;

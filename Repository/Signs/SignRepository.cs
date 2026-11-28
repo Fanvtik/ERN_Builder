@@ -1,15 +1,15 @@
-﻿using AutoMapper;
-using ERN_Builder.Data;
+﻿using ERN_Builder.Data;
+using ERN_Builder.Interface.Repository;
 using ERN_Builder.Model.Sign;
 using Microsoft.EntityFrameworkCore;
 namespace ERN_Builder.Service
 {
-	public class SignService
+    public class SignRepository:ISignRepository
 	{
 		private readonly DBContext _context;
-		private readonly ImageService _imageService;
+		private readonly IImageRepository _imageService;
 
-		public SignService(DBContext context, ImageService imageService)
+		public SignRepository(DBContext context, IImageRepository imageService)
 		{
 			_context = context;
 			_imageService = imageService;

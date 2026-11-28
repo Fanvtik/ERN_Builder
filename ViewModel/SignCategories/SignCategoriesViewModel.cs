@@ -1,18 +1,18 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ERN_Builder.Interface.Navigation;
+using ERN_Builder.Interface.Repository;
 using ERN_Builder.Model.Sign;
-using ERN_Builder.Service;
 using ERN_Builder.View.Pages.Sign;
 using System.Collections.ObjectModel;
 using System.Windows;
-using System.Windows.Controls.Primitives;
 
 namespace ERN_Builder.ViewModel.SignCategories
 {
     public partial class SignCategoriesViewModel : ObservableObject
     {
         private readonly INavigationService _navigationService;
-        private readonly SignCategoryService _signCategoryService;
+        private readonly ISignCategoryRepository _signCategoryService;
 
         [ObservableProperty]
         private ObservableCollection<SignCategory> categories = new();
@@ -22,7 +22,7 @@ namespace ERN_Builder.ViewModel.SignCategories
         [NotifyCanExecuteChangedFor(nameof(DeleteCategoryCommand))]
         private SignCategory? selected;
 
-        public SignCategoriesViewModel(SignCategoryService service, INavigationService navigationService)
+        public SignCategoriesViewModel(ISignCategoryRepository service, INavigationService navigationService)
         {
             _signCategoryService = service;
             _navigationService = navigationService;

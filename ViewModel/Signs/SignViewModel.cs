@@ -1,7 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ERN_Builder.Interface.Navigation;
+using ERN_Builder.Interface.Repository;
 using ERN_Builder.Model.Sign;
-using ERN_Builder.Service;
 using ERN_Builder.View.Pages.Sign;
 using System.Collections.ObjectModel;
 using System.Windows;
@@ -10,7 +11,7 @@ namespace ERN_Builder.ViewModel
 {
     public partial class SignViewModel : ObservableObject
 	{
-		private readonly SignService _service;
+		private readonly ISignRepository _service;
 		private readonly INavigationService _navigationService;
 
 		[ObservableProperty]
@@ -18,7 +19,7 @@ namespace ERN_Builder.ViewModel
 		[ObservableProperty]
 		private Sign selected;
 
-		public SignViewModel(SignService service, INavigationService navigationService)
+		public SignViewModel(ISignRepository service, INavigationService navigationService)
 		{
 			_service = service;
 			_navigationService = navigationService;
@@ -27,6 +28,14 @@ namespace ERN_Builder.ViewModel
 		private void GoToAdd()
 		{
 			_navigationService.NavigateTo<SignEditPage>();
+		}
+		[RelayCommand]
+		void GoToEdit()
+		{
+			if (Selected is null)
+				return;
+
+			_navigationService.NavigateTo<SignEditPage>(Selected.Id);
 		}
 		[RelayCommand]
 		private async Task LoadAsync()
@@ -67,13 +76,6 @@ namespace ERN_Builder.ViewModel
                 MessageBox.Show(ex.Message, "Помилка видалення");
             }
         }
-		[RelayCommand] 
-		void GoToEdit()
-		{
-            if (Selected is null)
-                return;
-
-            _navigationService.NavigateTo<SignEditPage>(Selected.Id);
-        }
+		
 	}
 }

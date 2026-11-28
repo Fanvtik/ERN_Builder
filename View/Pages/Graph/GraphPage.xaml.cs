@@ -1,5 +1,5 @@
 ﻿using ERN_Builder.Controls;
-using ERN_Builder.Service.Navigation;
+using ERN_Builder.Interface.Navigation;
 using ERN_Builder.ViewModel.Graphs;
 using Microsoft.Msagl.Drawing;
 using Microsoft.Msagl.WpfGraphControl;
@@ -11,7 +11,7 @@ using System.Windows.Media;
 
 namespace ERN_Builder.View.Pages.Sign
 {
-	public partial class GraphPage : Page, INavigationAware
+    public partial class GraphPage : Page, INavigationAware
 	{
 		private readonly GraphViewModel _viewModel;
 

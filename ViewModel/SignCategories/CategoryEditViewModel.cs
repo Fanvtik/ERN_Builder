@@ -1,8 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ERN_Builder.DTO.Sign;
+using ERN_Builder.Interface.Navigation;
+using ERN_Builder.Interface.Repository;
 using ERN_Builder.Model.Sign;
-using ERN_Builder.Service;
 using ERN_Builder.View.Pages.Sign;
 using System.Windows;
 
@@ -10,14 +11,14 @@ namespace ERN_Builder.ViewModel.SignCategories
 {
     public partial class CategoryEditViewModel : ObservableObject
     {
-        private readonly SignCategoryService _categoryService;
+        private readonly ISignCategoryRepository _categoryService;
         private readonly INavigationService _navigationService;
 
         [ObservableProperty]
         private CategoryEditDTO category = new();
 
         public CategoryEditViewModel(
-            SignCategoryService categoryService,
+            ISignCategoryRepository categoryService,
             INavigationService navigationService)
         {
             _categoryService = categoryService;

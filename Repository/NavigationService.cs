@@ -1,10 +1,10 @@
-﻿using ERN_Builder.Service.Navigation;
+﻿using ERN_Builder.Interface.Navigation;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows.Controls;
 
 namespace ERN_Builder.Service
 {
-	public class NavigationService : INavigationService
+    public class NavigationService : INavigationService
 	{
 		private readonly IServiceProvider _serviceProvider;
 		private Frame? _frame;

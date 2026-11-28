@@ -2,8 +2,9 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ERN_Builder.DTO.Sign;
+using ERN_Builder.Interface.Navigation;
+using ERN_Builder.Interface.Repository;
 using ERN_Builder.Model.Sign;
-using ERN_Builder.Service;
 using ERN_Builder.View.Pages;
 using Microsoft.Win32;
 using System.Collections.ObjectModel;
@@ -13,9 +14,9 @@ namespace ERN_Builder.ViewModel.Signs
 {
     public partial class SignEditViewModel : ObservableObject
     {
-        readonly SignService _signService;
-        readonly SignCategoryService _signCategoryService;
-        readonly ImageService _imageService;
+        readonly ISignRepository _signService;
+        readonly ISignCategoryRepository _signCategoryService;
+        readonly IImageRepository _imageService;
         readonly INavigationService _navigationService;
         readonly IMapper _mapper;
 
@@ -28,9 +29,9 @@ namespace ERN_Builder.ViewModel.Signs
         private bool IsEditMode { get; set; }
         public bool IsSaved { get; private set; }
 
-        public SignEditViewModel(SignService signService,
-                                SignCategoryService signCategoryService,
-                                ImageService imageService,
+        public SignEditViewModel(ISignRepository signService,
+                                ISignCategoryRepository signCategoryService,
+                                IImageRepository imageService,
                                 INavigationService navigationService,
                                 IMapper mapper)
         {
@@ -70,7 +71,6 @@ namespace ERN_Builder.ViewModel.Signs
 		{
 			if (!Validate())
 				return;
-
 			try
 			{
 				var entity = _mapper.Map<Sign>(Sign);

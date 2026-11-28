@@ -1,5 +1,5 @@
-﻿using ERN_Builder.Service;
-using ERN_Builder.Service.Navigation;
+﻿using ERN_Builder.Interface.Navigation;
+using ERN_Builder.Service;
 using ERN_Builder.ViewModel.Graphs;
 using System.Windows.Controls;
 
