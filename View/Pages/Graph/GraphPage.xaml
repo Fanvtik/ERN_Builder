@@ -164,6 +164,34 @@
                               Foreground="#1E293B"
                               Cursor="Hand"/>
 
+                    <!-- Переключатель режима работы графа -->
+                    <ComboBox SelectedIndex="{Binding CurrentMode}"
+          Width="145"
+          Height="32"
+          VerticalContentAlignment="Center"
+          Margin="16,0,0,0"
+          FontSize="13">
+                        <ComboBoxItem Content="Пошук шляху"/>
+                        <ComboBoxItem Content="Макс. потік"/>
+                    </ComboBox>
+
+                    <!-- Динамическая подпись: "Довжина:" или "Пропуск. здатність:" -->
+                    <TextBlock Text="{Binding WeightLabel}"
+           VerticalAlignment="Center"
+           FontSize="13"
+           FontWeight="SemiBold"
+           Foreground="#475569"
+           Margin="16,0,6,0"/>
+
+                    <TextBox Text="{Binding EdgeWeight, UpdateSourceTrigger=PropertyChanged}"
+         Width="56"
+         Height="30"
+         VerticalContentAlignment="Center"
+         HorizontalContentAlignment="Center"
+         FontSize="13"
+         BorderBrush="#CBD5E1"
+         BorderThickness="1"/>
+
                     <TextBlock Text="Вага:"
                                VerticalAlignment="Center"
                                FontSize="13"
@@ -216,11 +244,12 @@
                     Padding="4">
                 <!-- Двостороння прив'язка SelectedNode + режим і команда створення ребер -->
                 <controls:BindableGraphViewer GraphSource="{Binding GraphContainer}"
-                                              SelectedNode="{Binding SelectedNode, Mode=TwoWay}"
-                                              IsCreateEdgeMode="{Binding IsCreateEdgeMode}"
-                                              AddEdgeCommand="{Binding AddEdgeCommand}"
-                                              HorizontalAlignment="Stretch"
-                                              VerticalAlignment="Stretch"/>
+                              SelectedNode="{Binding SelectedNode, Mode=TwoWay}"
+                              IsCreateEdgeMode="{Binding IsCreateEdgeMode}"
+                              AddEdgeCommand="{Binding AddEdgeCommand}"
+                              EditEdgeCommand="{Binding EditEdgeWeightCommand}"
+                              HorizontalAlignment="Stretch"
+                              VerticalAlignment="Stretch"/>
             </Border>
 
             <!-- Права біла картка "Інформація про об'єкт (ОТС)" -->

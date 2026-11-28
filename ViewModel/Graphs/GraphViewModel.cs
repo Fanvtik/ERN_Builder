@@ -39,6 +39,26 @@ namespace ERN_Builder.ViewModel.Graphs
             _mapper = mapper;
         }
 
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(WeightLabel))]
+        [NotifyPropertyChangedFor(nameof(WeightUnit))]
+        private GraphMode currentMode = GraphMode.Search;
+
+        public string WeightLabel => CurrentMode == GraphMode.MaxFlow
+            ? "Пропуск. здатність:"
+            : "Довжина:";
+
+        public string WeightUnit => CurrentMode == GraphMode.MaxFlow
+            ? "потік"
+            : "м";
+
+        partial void OnCurrentModeChanged(GraphMode value)
+        {
+            Status = value == GraphMode.MaxFlow
+                ? "Режим: Максимальний потік"
+                : "Режим: Пошук шляху";
+        }
+
         void RefreshGraph()
         {
             if (Graph == null) return;
@@ -406,6 +426,84 @@ namespace ERN_Builder.ViewModel.Graphs
             {
                 System.Windows.MessageBox.Show(ex.Message, "Помилка збереження графа");
             }
+        }
+
+        [RelayCommand]
+        private void EditEdgeWeight(string[] nodes)
+        {
+            if (Graph == null || nodes.Length < 2) return;
+
+            string sourceId = nodes[0];
+            string targetId = nodes[1];
+
+            var edge = Graph.Edges.FirstOrDefault(e =>
+                e.Source == sourceId && e.Target == targetId);
+
+            if (edge == null) return;
+
+            string paramName = CurrentMode == GraphMode.MaxFlow
+                ? "Пропускна здатність"
+                : "Довжина ребра";
+
+            var dialog = new System.Windows.Window
+            {
+                Title = $"{paramName}: {sourceId} → {targetId}",
+                Width = 300,
+                Height = 145,
+                WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner,
+                Owner = System.Windows.Application.Current?.MainWindow,
+                ResizeMode = System.Windows.ResizeMode.NoResize
+            };
+
+            var panel = new System.Windows.Controls.StackPanel
+            {
+                Margin = new System.Windows.Thickness(14)
+            };
+
+            var input = new System.Windows.Controls.TextBox
+            {
+                Text = edge.Weight.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                FontSize = 14,
+                Height = 32,
+                VerticalContentAlignment = System.Windows.VerticalAlignment.Center
+            };
+            input.SelectAll();
+
+            var okBtn = new System.Windows.Controls.Button
+            {
+                Content = "Зберегти",
+                Height = 32,
+                Margin = new System.Windows.Thickness(0, 10, 0, 0),
+                IsDefault = true
+            };
+            okBtn.Click += (_, _) => dialog.DialogResult = true;
+
+            panel.Children.Add(input);
+            panel.Children.Add(okBtn);
+            dialog.Content = panel;
+            dialog.Loaded += (_, _) => input.Focus();
+
+            if (dialog.ShowDialog() != true)
+                return;
+
+            if (!double.TryParse(input.Text.Replace(',', '.'),
+                    System.Globalization.NumberStyles.Any,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out double newWeight) || newWeight <= 0)
+            {
+                Status = "Введіть коректне значення (> 0)";
+                return;
+            }
+
+            edge.Weight = newWeight;
+            RefreshGraph();
+            Status = $"{paramName} {sourceId} → {targetId} змінено на {newWeight}";
+        }
+
+        public enum GraphMode
+        {
+            Search,  // Поиск пути (длина / вес)
+            MaxFlow  // Максимальный поток (пропускная способность)
         }
     }
 }
