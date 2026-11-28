@@ -8,6 +8,13 @@ using Microsoft.Msagl.Drawing;
 
 namespace ERN_Builder.ViewModel.Graphs
 {
+    public enum GraphMode
+    {
+        None,    // 0 — Нічого не показувати
+        Search,  // 1 — Дистанція
+        MaxFlow  // 2 — Потік
+    }
+
     public partial class GraphViewModel : ObservableObject
     {
         private readonly Dictionary<string, Sign> _attachedSigns = new();
@@ -22,6 +29,12 @@ namespace ERN_Builder.ViewModel.Graphs
         private GraphDTO? graph;
 
         [ObservableProperty]
+        private EdgeDTO? selectedEdge;
+
+        [ObservableProperty]
+        private string selectedEdgeWeight = "";
+
+        [ObservableProperty]
         private Microsoft.Msagl.Drawing.Node? selectedNode;
 
         [ObservableProperty]
@@ -33,36 +46,47 @@ namespace ERN_Builder.ViewModel.Graphs
         [ObservableProperty]
         private string edgeWeight = "1";
 
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(WeightLabel))]
+        [NotifyPropertyChangedFor(nameof(WeightUnit))]
+        private GraphMode currentMode = GraphMode.None;
+
+        public string WeightLabel => CurrentMode switch
+        {
+            GraphMode.Search => "Дистанція:",
+            GraphMode.MaxFlow => "Потік:",
+            _ => "Вага:"
+        };
+
+        public string WeightUnit => CurrentMode switch
+        {
+            GraphMode.Search => "м",
+            GraphMode.MaxFlow => "потік",
+            _ => ""
+        };
+
         public GraphViewModel(GraphService service, IMapper mapper)
         {
             _service = service;
             _mapper = mapper;
         }
 
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(WeightLabel))]
-        [NotifyPropertyChangedFor(nameof(WeightUnit))]
-        private GraphMode currentMode = GraphMode.Search;
-
-        public string WeightLabel => CurrentMode == GraphMode.MaxFlow
-            ? "Пропуск. здатність:"
-            : "Довжина:";
-
-        public string WeightUnit => CurrentMode == GraphMode.MaxFlow
-            ? "потік"
-            : "м";
-
         partial void OnCurrentModeChanged(GraphMode value)
         {
-            Status = value == GraphMode.MaxFlow
-                ? "Режим: Максимальний потік"
-                : "Режим: Пошук шляху";
+            RefreshGraph();
+
+            Status = value switch
+            {
+                GraphMode.Search => "Відображення: Дистанція",
+                GraphMode.MaxFlow => "Відображення: Потік",
+                _ => "Відображення: Нічого"
+            };
         }
 
         void RefreshGraph()
         {
             if (Graph == null) return;
-            GraphContainer = GraphDrawingFactory.Create(Graph);
+            GraphContainer = GraphDrawingFactory.Create(Graph, CurrentMode);
 
             // Відновлюємо прив'язані знаки після перестворення MSAGL-вузлів
             foreach (var pair in _attachedSigns)
@@ -140,7 +164,7 @@ namespace ERN_Builder.ViewModel.Graphs
                 Status = "Введіть коректну вагу (> 0)";
                 return;
             }
-            
+
             AddEdgeInternal(sourceId, targetId, weight);
             Status = $"Додано ребро: {sourceId} → {targetId} (вага: {weight})";
         }
@@ -441,52 +465,17 @@ namespace ERN_Builder.ViewModel.Graphs
 
             if (edge == null) return;
 
-            string paramName = CurrentMode == GraphMode.MaxFlow
-                ? "Пропускна здатність"
-                : "Довжина ребра";
+            SelectedEdge = edge;
+            SelectedEdgeWeight = edge.Weight.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            Status = $"Обрано ребро: {sourceId} → {targetId}";
+        }
 
-            var dialog = new System.Windows.Window
-            {
-                Title = $"{paramName}: {sourceId} → {targetId}",
-                Width = 300,
-                Height = 145,
-                WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner,
-                Owner = System.Windows.Application.Current?.MainWindow,
-                ResizeMode = System.Windows.ResizeMode.NoResize
-            };
+        [RelayCommand]
+        private void SaveSelectedEdgeWeight()
+        {
+            if (SelectedEdge == null) return;
 
-            var panel = new System.Windows.Controls.StackPanel
-            {
-                Margin = new System.Windows.Thickness(14)
-            };
-
-            var input = new System.Windows.Controls.TextBox
-            {
-                Text = edge.Weight.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                FontSize = 14,
-                Height = 32,
-                VerticalContentAlignment = System.Windows.VerticalAlignment.Center
-            };
-            input.SelectAll();
-
-            var okBtn = new System.Windows.Controls.Button
-            {
-                Content = "Зберегти",
-                Height = 32,
-                Margin = new System.Windows.Thickness(0, 10, 0, 0),
-                IsDefault = true
-            };
-            okBtn.Click += (_, _) => dialog.DialogResult = true;
-
-            panel.Children.Add(input);
-            panel.Children.Add(okBtn);
-            dialog.Content = panel;
-            dialog.Loaded += (_, _) => input.Focus();
-
-            if (dialog.ShowDialog() != true)
-                return;
-
-            if (!double.TryParse(input.Text.Replace(',', '.'),
+            if (!double.TryParse(SelectedEdgeWeight.Replace(',', '.'),
                     System.Globalization.NumberStyles.Any,
                     System.Globalization.CultureInfo.InvariantCulture,
                     out double newWeight) || newWeight <= 0)
@@ -495,15 +484,9 @@ namespace ERN_Builder.ViewModel.Graphs
                 return;
             }
 
-            edge.Weight = newWeight;
+            SelectedEdge.Weight = newWeight;
             RefreshGraph();
-            Status = $"{paramName} {sourceId} → {targetId} змінено на {newWeight}";
-        }
-
-        public enum GraphMode
-        {
-            Search,  // Поиск пути (длина / вес)
-            MaxFlow  // Максимальный поток (пропускная способность)
+            Status = $"{WeightLabel} {SelectedEdge.Source} → {SelectedEdge.Target} змінено на {newWeight}";
         }
     }
 }
