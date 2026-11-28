@@ -1,284 +1,397 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using Microsoft.Msagl.Drawing;
+﻿using AutoMapper;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using ERN_Builder.Service.Graph;
-using ERN_Builder.Model.Sign;
-using System.Web;
 using ERN_Builder.DTO.Graph;
-using AutoMapper;
-using ERN_Builder.Model.Graph;
+using ERN_Builder.Model.Sign;
+using ERN_Builder.Service.Graph;
+using Microsoft.Msagl.Drawing;
 
 namespace ERN_Builder.ViewModel.Graphs
 {
-	public partial class GraphViewModel : ObservableObject
-	{
-		readonly GraphService _service;
-		private readonly IMapper _mapper;
-		int _nodeCounter = 0;
+    public partial class GraphViewModel : ObservableObject
+    {
+        private readonly Dictionary<string, Sign> _attachedSigns = new();
+        readonly GraphService _service;
+        private readonly IMapper _mapper;
+        int _nodeCounter = 0;
 
-		[ObservableProperty]
-		private Microsoft.Msagl.Drawing.Graph graphContainer = new("Graph");
-		[ObservableProperty]
-		GraphDTO graph;
+        [ObservableProperty]
+        private Microsoft.Msagl.Drawing.Graph graphContainer = new("Graph");
 
-		[ObservableProperty]
-		Microsoft.Msagl.Drawing.Node? selectedNode;
+        [ObservableProperty]
+        private GraphDTO? graph;
 
-		[ObservableProperty]
-		private string status = "Граф пуст";
+        [ObservableProperty]
+        private Microsoft.Msagl.Drawing.Node? selectedNode;
 
-		[ObservableProperty]
-		bool isCreateEdgeMode;
-		public GraphViewModel(GraphService service,IMapper mapper)
-		{
-			_service = service;
-			_mapper = mapper;
-		}
-		void RefreshGraph()
-		{
-			GraphContainer = GraphDrawingFactory.Create(Graph);
-		}
-		[RelayCommand]
-		public async Task Load(int id)
-		{
-			var graph = await _service.GetByIdAsync(id);
-			if (graph == null) { throw new Exception("Graph was not Found"); }
-			Graph = _mapper.Map<GraphDTO>(graph);
-			RefreshGraph();
+        [ObservableProperty]
+        private string status = "Граф порожній";
 
-			Status = "Граф завантажено";
-		}
-		[RelayCommand]
-		private void AddEdge(string[] nodes)
-		{
-			string sourceId = nodes[0];
-			string targetId = nodes[1];
-			if (sourceId == null || targetId == null)
-				return;
+        [ObservableProperty]
+        private bool isCreateEdgeMode;
 
-			if (sourceId == targetId)
-			{
-				Status = "Нельзя соединить вершину с самой собой";
-				return;
-			}
+        public GraphViewModel(GraphService service, IMapper mapper)
+        {
+            _service = service;
+            _mapper = mapper;
+        }
 
-			if (!Graph.Nodes.Any(n => n.Id == sourceId) ||
-				!Graph.Nodes.Any(n => n.Id == targetId))
-				return;
+        void RefreshGraph()
+        {
+            if (Graph == null) return;
+            GraphContainer = GraphDrawingFactory.Create(Graph);
 
-			bool exists = Graph.Edges.Any(e =>
-				(e.Source == sourceId && e.Target == targetId) ||
-				(e.Source == targetId && e.Target == sourceId));
+            // Відновлюємо прив'язані знаки після перестворення MSAGL-вузлів
+            foreach (var pair in _attachedSigns)
+            {
+                var msaglNode = GraphContainer.FindNode(pair.Key);
+                if (msaglNode != null)
+                    msaglNode.UserData = pair.Value;
+            }
+        }
 
-			if (exists)
-			{
-				Status = "Ребро уже существует";
-				return;
-			}
+        private (string Id, string Label) GenerateUniqueNode(string prefix)
+        {
+            string id;
+            string label;
+            do
+            {
+                int num = _nodeCounter++;
+                label = $"{prefix}{num}";
+                id = $"G{Graph!.Id}_{label}";
+            } while (Graph!.Nodes.Any(n => n.Id == id));
 
-			AddEdgeInternal(sourceId, targetId);
-			RefreshGraph();
-			Status = $"Добавлено ребро: {sourceId} → {targetId}";
-		}
-		
-		[RelayCommand]
-		private void RemoveSelectedEdge(string[] nodes)
-		{
+            return (id, label);
+        }
 
-			string sourceId = nodes[0];
-			string targetId = nodes[1];
-			if (sourceId == null || targetId == null)
-				return;
+        [RelayCommand]
+        public async Task Load(int id)
+        {
+            var loadedGraph = await _service.GetByIdAsync(id);
+            if (loadedGraph == null)
+                throw new Exception("Graph was not Found");
 
-			Graph.Edges.ToList().RemoveAll(e =>
-				(e.Source == sourceId && e.Target == targetId) ||
-				(e.Source == targetId && e.Target == sourceId));
+            _attachedSigns.Clear();
+            Graph = _mapper.Map<GraphDTO>(loadedGraph);
+            _nodeCounter = Graph.Nodes.Count;
+            RefreshGraph();
 
-			RefreshGraph();
+            Status = "Граф завантажено";
+        }
 
-			Status = $"Ребро {sourceId} — {targetId} удалено";
-		}
-		
-		[RelayCommand]
-		private void ClearGraph()
-		{
-			Graph.Nodes.Clear();
-			Graph.Edges.Clear();
+        [RelayCommand]
+        private void AddEdge(string[] nodes)
+        {
+            if (Graph == null || nodes.Length < 2) return;
 
-			_nodeCounter = 0;
+            string sourceId = nodes[0];
+            string targetId = nodes[1];
+            if (string.IsNullOrEmpty(sourceId) || string.IsNullOrEmpty(targetId))
+                return;
 
-			RefreshGraph();
+            if (sourceId == targetId)
+            {
+                Status = "Не можна з'єднати вершину саму з собою";
+                return;
+            }
 
-			Status = "Граф очищен";
-		}
-		private void AddNode(string id)
-		{
-			Graph.Nodes.Add(new Model.Graph.Node
-			{
-				Id = id,
-				Label = id
-			});
-			RefreshGraph();
-		}
-		/*private void RemoveNode(string id)
-		{
-			Graph.Nodes.RemoveAll(n => n.Id == id);
+            if (!Graph.Nodes.Any(n => n.Id == sourceId) ||
+                !Graph.Nodes.Any(n => n.Id == targetId))
+                return;
 
-			Graph.Edges.RemoveAll(e =>
-				e.Source == id || e.Target == id);
-			RefreshGraph();
-		}*/
-		private void AddEdgeInternal(string source, string target)
-		{
-			// Не допускаем дубликаты рёбер
-			bool exists = Graph.Edges.Any(e =>
-				e.Source == source && e.Target == target);
+            bool exists = Graph.Edges.Any(e =>
+                (e.Source == sourceId && e.Target == targetId) ||
+                (e.Source == targetId && e.Target == sourceId));
 
-			if (!exists) return;
-			
-				Graph.Edges.Add(new Model.Graph.Edge
-				{
-					Source = source,
-					Target = target
-				});
-			RefreshGraph();
-			
-		}
+            if (exists)
+            {
+                Status = "Ребро вже існує";
+                return;
+            }
 
-		
-		[RelayCommand]
-		void AddToSelectedKnot()
-		{
-			if (SelectedNode == null)
-			{
-				Status = "Оберіть вершину";
-				return;
-			}
-			var snId = SelectedNode.Id;
-			string newNId = $"{snId.First()}{_nodeCounter++}";
-			AddNode(newNId);
-			AddEdgeInternal(SelectedNode.Id, newNId.ToString());
-			RefreshGraph();
-		}
-		/*[RelayCommand]
-		private void RemoveSelectedNode()
-		{
-			if (SelectedNode.Id == null)
-			{
-				Status = "Вершина не выбрана";
-				return;
-			}
+            AddEdgeInternal(sourceId, targetId);
+            Status = $"Додано ребро: {sourceId} → {targetId}";
+        }
 
+        [RelayCommand]
+        private void RemoveSelectedEdge(string[] nodes)
+        {
+            if (Graph == null || nodes.Length < 2) return;
 
+            string sourceId = nodes[0];
+            string targetId = nodes[1];
+            if (string.IsNullOrEmpty(sourceId) || string.IsNullOrEmpty(targetId))
+                return;
 
-			RemoveNode(SelectedNode.Id);
+            var edgesToRemove = Graph.Edges
+                .Where(e =>
+                    (e.Source == sourceId && e.Target == targetId) ||
+                    (e.Source == targetId && e.Target == sourceId))
+                .ToList();
 
-			Status = $"Вершина {SelectedNode.Id} удалена";
-			SelectedNode.Id = null;
+            foreach (var edge in edgesToRemove)
+                Graph.Edges.Remove(edge);
 
-			RefreshGraph();
+            RefreshGraph();
+            Status = $"Ребро {sourceId} — {targetId} видалено";
+        }
 
-		}*/
+        [RelayCommand]
+        private void ClearGraph()
+        {
+            if (Graph == null) return;
 
-		[RelayCommand]
-		private void AttachSign()
-		{
-			// Перевіряємо, чи обрано вершину на графі перед прив'язкою знака
-			if (SelectedNode == null)
-			{
-				Status = "Оберіть вершину";
-				return;
-			}
+            Graph.Nodes.Clear();
+            Graph.Edges.Clear();
+            _attachedSigns.Clear();
+            _nodeCounter = 0;
+            SelectedNode = null;
 
-			// Отримуємо список усіх дорожніх знаків із бази даних SQLite через фабрику контексту
-			using var db = new ERN_Builder.Data.DBContextFactory().CreateDbContext(System.Array.Empty<string>());
-			var signs = db.Signs.ToList();
+            RefreshGraph();
+            Status = "Граф очищено";
+        }
 
-			// Якщо в таблиці знаків порожньо — повідомляємо у статус і виходимо
-			if (signs.Count == 0)
-			{
-				Status = "У базі немає жодного знака";
-				return;
-			}
+        private void AddNode(string id, string label)
+        {
+            if (Graph == null || Graph.Nodes.Any(n => n.Id == id))
+                return;
 
-			// Створюємо модальне вікно вибору дорожнього знака поверх головного вікна програми
-			var dialog = new System.Windows.Window
-			{
-				Title = $"Оберіть знак для вершини {SelectedNode.Id}",
-				Width = 360,
-				Height = 400,
-				WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner,
-				Owner = System.Windows.Application.Current?.MainWindow,
-				ResizeMode = System.Windows.ResizeMode.NoResize
-			};
+            Graph.Nodes.Add(new Model.Graph.Node
+            {
+                Id = id,
+                Label = label,
+                GraphId = Graph.Id
+            });
+            RefreshGraph();
+        }
 
-			// Налаштовуємо сітку вікна: верхній рядок під список, нижній — під кнопку підтвердження
-			var grid = new System.Windows.Controls.Grid { Margin = new System.Windows.Thickness(14) };
-			grid.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = new System.Windows.GridLength(1, System.Windows.GridUnitType.Star) });
-			grid.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = System.Windows.GridLength.Auto });
+        private void RemoveNode(string id)
+        {
+            if (Graph == null) return;
 
-			// Список знаків із бази даних (відображається назва знака)
-			var listBox = new System.Windows.Controls.ListBox
-			{
-				ItemsSource = signs,
-				DisplayMemberPath = nameof(Sign.Name),
-				FontSize = 14
-			};
-			System.Windows.Controls.Grid.SetRow(listBox, 0);
+            var nodesToRemove = Graph.Nodes.Where(n => n.Id == id).ToList();
+            foreach (var node in nodesToRemove)
+                Graph.Nodes.Remove(node);
 
-			// Кнопка підтвердження вибору (також спрацьовує по натисканню Enter)
-			var okBtn = new System.Windows.Controls.Button
-			{
-				Content = "Додати",
-				Height = 32,
-				Margin = new System.Windows.Thickness(0, 10, 0, 0),
-				IsDefault = true
-			};
+            var edgesToRemove = Graph.Edges
+                .Where(e => e.Source == id || e.Target == id)
+                .ToList();
+            foreach (var edge in edgesToRemove)
+                Graph.Edges.Remove(edge);
 
-			// Закриваємо вікно з результатом true, якщо в списку обрано елемент
-			okBtn.Click += (_, _) =>
-			{
-				if (listBox.SelectedItem != null)
-					dialog.DialogResult = true;
-			};
+            _attachedSigns.Remove(id);
+            RefreshGraph();
+        }
 
-			// Дозволяємо також підтвердити вибір подвійним кліком по рядку
-			listBox.MouseDoubleClick += (_, _) =>
-			{
-				if (listBox.SelectedItem != null)
-					dialog.DialogResult = true;
-			};
-			System.Windows.Controls.Grid.SetRow(okBtn, 1);
+        private void AddEdgeInternal(string source, string target)
+        {
+            if (Graph == null) return;
 
-			// Додаємо список і кнопку у сітку вікна
-			grid.Children.Add(listBox);
-			grid.Children.Add(okBtn);
-			dialog.Content = grid;
+            bool exists = Graph.Edges.Any(e =>
+                e.Source == source && e.Target == target);
 
-			// Відкриваємо вікно вибору; якщо закрили або нічого не обрали — припиняємо виконання
-			if (dialog.ShowDialog() != true || listBox.SelectedItem is not Sign selectedSign)
-				return;
+            if (exists) return;
 
-			// Зберігаємо короткий номер знака у підпис моделі вершини (щоб не роздувати коло)
-			// та зберігаємо повний об'єкт Sign у SelectedNode.UserData для списку правої панелі
-			var nodeModel = Graph.Nodes.FirstOrDefault(n => n.Id == SelectedNode.Id);
-			if (nodeModel != null)
-			{
-				nodeModel.Label = $"{nodeModel.Id}\n№{selectedSign.Number}";
-				RefreshGraph();
+            Graph.Edges.Add(new Model.Graph.Edge
+            {
+                Source = source,
+                Target = target
+            });
+            RefreshGraph();
+        }
 
-				// Знаходимо оновлену вершину MSAGL та прикріплюємо до неї обраний знак
-				var updatedNode = GraphContainer.FindNode(nodeModel.Id);
-				if (updatedNode != null)
-				{
-					updatedNode.UserData = selectedSign;
-					SelectedNode = updatedNode;
-				}
-			}
+        [RelayCommand]
+        private void AddToSelectedKnot()
+        {
+            if (Graph == null) return;
 
-			// Оновлюємо текст статусу на правій панелі
-			Status = $"До вершини {SelectedNode?.Id} прив'язано знак \"{selectedSign.Name}\"";
-		}
-	}
+            if (SelectedNode == null)
+            {
+                var (id, label) = GenerateUniqueNode("N");
+                AddNode(id, label);
+                Status = $"Додано вузол {label}";
+                return;
+            }
 
+            var snId = SelectedNode.Id;
+            string prefix = string.IsNullOrEmpty(SelectedNode.LabelText)
+                ? "N"
+                : SelectedNode.LabelText[0].ToString();
+
+            var (newId, newLabel) = GenerateUniqueNode(prefix);
+            AddNode(newId, newLabel);
+            AddEdgeInternal(snId, newId);
+            Status = $"Додано вузол {newLabel}";
+        }
+
+        [RelayCommand]
+        private void RemoveSelectedNode()
+        {
+            if (SelectedNode == null || string.IsNullOrEmpty(SelectedNode.Id))
+            {
+                Status = "Вершину не обрано";
+                return;
+            }
+
+            string removedId = SelectedNode.Id;
+            RemoveNode(removedId);
+            SelectedNode = null;
+            Status = $"Вершину {removedId} видалено";
+        }
+
+        [RelayCommand]
+        private void OpenTemplate()
+        {
+            if (Graph == null) return;
+
+            Graph.Nodes.Clear();
+            Graph.Edges.Clear();
+            _attachedSigns.Clear();
+
+            string p = $"G{Graph.Id}_";
+            string center = $"{p}C0";
+            string n1 = $"{p}N1";
+            string n2 = $"{p}N2";
+            string n3 = $"{p}N3";
+
+            Graph.Nodes.Add(new Model.Graph.Node { Id = center, Label = "C0", GraphId = Graph.Id });
+            Graph.Nodes.Add(new Model.Graph.Node { Id = n1, Label = "N1", GraphId = Graph.Id });
+            Graph.Nodes.Add(new Model.Graph.Node { Id = n2, Label = "N2", GraphId = Graph.Id });
+            Graph.Nodes.Add(new Model.Graph.Node { Id = n3, Label = "N3", GraphId = Graph.Id });
+
+            Graph.Edges.Add(new Model.Graph.Edge { Source = center, Target = n1 });
+            Graph.Edges.Add(new Model.Graph.Edge { Source = center, Target = n2 });
+            Graph.Edges.Add(new Model.Graph.Edge { Source = center, Target = n3 });
+
+            _nodeCounter = Graph.Nodes.Count;
+            SelectedNode = null;
+
+            RefreshGraph();
+            Status = "Завантажено шаблон «Перехрестя 2×1»";
+        }
+
+        [RelayCommand]
+        private void DetailNode()
+        {
+            if (SelectedNode == null)
+            {
+                Status = "Оберіть вершину для деталізації";
+                return;
+            }
+
+            var signInfo = SelectedNode.UserData is Sign sign
+                ? $"№{sign.Number} — {sign.Name}"
+                : "Не прив'язано";
+
+            System.Windows.MessageBox.Show(
+                $"Вузол: {SelectedNode.Id}\nПов'язаний знак: {signInfo}",
+                $"Деталі вузла {SelectedNode.Id}",
+                System.Windows.MessageBoxButton.OK,
+                System.Windows.MessageBoxImage.Information);
+        }
+
+        [RelayCommand]
+        private void AttachSign()
+        {
+            if (Graph == null || SelectedNode == null)
+            {
+                Status = "Оберіть вершину";
+                return;
+            }
+
+            using var db = new ERN_Builder.Data.DBContextFactory().CreateDbContext(Array.Empty<string>());
+            var signs = db.Signs.ToList();
+
+            if (signs.Count == 0)
+            {
+                Status = "У базі немає жодного знака";
+                return;
+            }
+
+            var dialog = new System.Windows.Window
+            {
+                Title = $"Оберіть знак для вершини {SelectedNode.Id}",
+                Width = 360,
+                Height = 400,
+                WindowStartupLocation = System.Windows.WindowStartupLocation.CenterOwner,
+                Owner = System.Windows.Application.Current?.MainWindow,
+                ResizeMode = System.Windows.ResizeMode.NoResize
+            };
+
+            var grid = new System.Windows.Controls.Grid { Margin = new System.Windows.Thickness(14) };
+            grid.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = new System.Windows.GridLength(1, System.Windows.GridUnitType.Star) });
+            grid.RowDefinitions.Add(new System.Windows.Controls.RowDefinition { Height = System.Windows.GridLength.Auto });
+
+            var listBox = new System.Windows.Controls.ListBox
+            {
+                ItemsSource = signs,
+                DisplayMemberPath = nameof(Sign.Name),
+                FontSize = 14
+            };
+            System.Windows.Controls.Grid.SetRow(listBox, 0);
+
+            var okBtn = new System.Windows.Controls.Button
+            {
+                Content = "Додати",
+                Height = 32,
+                Margin = new System.Windows.Thickness(0, 10, 0, 0),
+                IsDefault = true
+            };
+
+            okBtn.Click += (_, _) =>
+            {
+                if (listBox.SelectedItem != null)
+                    dialog.DialogResult = true;
+            };
+
+            listBox.MouseDoubleClick += (_, _) =>
+            {
+                if (listBox.SelectedItem != null)
+                    dialog.DialogResult = true;
+            };
+            System.Windows.Controls.Grid.SetRow(okBtn, 1);
+
+            grid.Children.Add(listBox);
+            grid.Children.Add(okBtn);
+            dialog.Content = grid;
+
+            if (dialog.ShowDialog() != true || listBox.SelectedItem is not Sign selectedSign)
+                return;
+
+            var nodeModel = Graph.Nodes.FirstOrDefault(n => n.Id == SelectedNode.Id);
+            if (nodeModel != null)
+            {
+                _attachedSigns[nodeModel.Id] = selectedSign;
+                string baseLabel = nodeModel.Label.Split('\n')[0];
+                nodeModel.Label = $"{baseLabel}\n№{selectedSign.Number}";
+                RefreshGraph();
+
+                var updatedNode = GraphContainer.FindNode(nodeModel.Id);
+                if (updatedNode != null)
+                {
+                    updatedNode.UserData = selectedSign;
+                    SelectedNode = updatedNode;
+                }
+            }
+
+            Status = $"До вершини {SelectedNode?.Id} прив'язано знак \"{selectedSign.Name}\"";
+        }
+
+        [RelayCommand]
+        private async Task SaveGraphAsync()
+        {
+            if (Graph == null) return;
+
+            try
+            {
+                var entity = _mapper.Map<Model.Graph.Graph>(Graph);
+                await _service.UpdateAsync(entity);
+                Status = "Граф збережено";
+            }
+            catch (Exception ex)
+            {
+                System.Windows.MessageBox.Show(ex.Message, "Помилка збереження графа");
+            }
+        }
+    }
 }

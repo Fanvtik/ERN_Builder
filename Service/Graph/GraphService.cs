@@ -50,5 +50,28 @@ namespace ERN_Builder.Service.Graph
             await _context.SaveChangesAsync();
         }
 
+        public async Task UpdateAsync(Model.Graph.Graph updatedGraph)
+        {
+            var existing = await _context.Graphes
+                .Include("Nodes")
+                .Include("Edges")
+                .FirstOrDefaultAsync(g => g.Id == updatedGraph.Id);
+
+            if (existing is null)
+                throw new NullReferenceException(nameof(existing));
+
+            existing.Name = updatedGraph.Name;
+
+            // Оновлюємо вузли та ребра
+            existing.Nodes.Clear();
+            foreach (var node in updatedGraph.Nodes)
+                existing.Nodes.Add(node);
+
+            existing.Edges.Clear();
+            foreach (var edge in updatedGraph.Edges)
+                existing.Edges.Add(edge);
+
+            await _context.SaveChangesAsync();
+        }
     }
 }

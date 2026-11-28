@@ -1,51 +1,131 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Microsoft.Msagl.Drawing;
 using Microsoft.Msagl.WpfGraphControl;
 
 namespace ERN_Builder.Controls
 {
-	public partial class BindableGraphViewer : UserControl
-	{
-		private readonly GraphViewer _viewer;
+    public partial class BindableGraphViewer : UserControl
+    {
+        private readonly GraphViewer _viewer;
+        private string? _firstNodeId;
 
-		public static readonly DependencyProperty GraphSourceProperty =
-			DependencyProperty.Register(
-				nameof(GraphSource),
-				typeof(Graph),
-				typeof(BindableGraphViewer),
-				new PropertyMetadata(null, OnGraphSourceChanged));
+        public static readonly DependencyProperty GraphSourceProperty =
+            DependencyProperty.Register(
+                nameof(GraphSource),
+                typeof(Graph),
+                typeof(BindableGraphViewer),
+                new PropertyMetadata(null, OnGraphSourceChanged));
 
-		public Graph? GraphSource
-		{
-			get => (Graph?)GetValue(GraphSourceProperty);
-			set => SetValue(GraphSourceProperty, value);
-		}
+        public static readonly DependencyProperty SelectedNodeProperty =
+            DependencyProperty.Register(
+                nameof(SelectedNode),
+                typeof(Node),
+                typeof(BindableGraphViewer),
+                new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
-		public BindableGraphViewer()
-		{
-			InitializeComponent();
+        public static readonly DependencyProperty IsCreateEdgeModeProperty =
+            DependencyProperty.Register(
+                nameof(IsCreateEdgeMode),
+                typeof(bool),
+                typeof(BindableGraphViewer),
+                new PropertyMetadata(false, OnIsCreateEdgeModeChanged));
 
-			_viewer = new GraphViewer();
-			_viewer.BindToPanel(ViewerContainer);
+        public static readonly DependencyProperty AddEdgeCommandProperty =
+            DependencyProperty.Register(
+                nameof(AddEdgeCommand),
+                typeof(ICommand),
+                typeof(BindableGraphViewer),
+                new PropertyMetadata(null));
 
-			Loaded += (_, _) => UpdateGraph();
-		}
+        public Graph? GraphSource
+        {
+            get => (Graph?)GetValue(GraphSourceProperty);
+            set => SetValue(GraphSourceProperty, value);
+        }
 
-		private static void OnGraphSourceChanged(
-			DependencyObject d,
-			DependencyPropertyChangedEventArgs e)
-		{
-			var control = (BindableGraphViewer)d;
-			control.UpdateGraph();
-		}
+        public Node? SelectedNode
+        {
+            get => (Node?)GetValue(SelectedNodeProperty);
+            set => SetValue(SelectedNodeProperty, value);
+        }
 
-		private void UpdateGraph()
-		{
-			if (_viewer == null || GraphSource == null)
-				return;
+        public bool IsCreateEdgeMode
+        {
+            get => (bool)GetValue(IsCreateEdgeModeProperty);
+            set => SetValue(IsCreateEdgeModeProperty, value);
+        }
 
-			_viewer.Graph = GraphSource;
-		}
-	}
+        public ICommand? AddEdgeCommand
+        {
+            get => (ICommand?)GetValue(AddEdgeCommandProperty);
+            set => SetValue(AddEdgeCommandProperty, value);
+        }
+
+        public BindableGraphViewer()
+        {
+            InitializeComponent();
+
+            _viewer = new GraphViewer();
+            _viewer.BindToPanel(ViewerContainer);
+            _viewer.MouseDown += OnViewerMouseDown;
+
+            Loaded += (_, _) => UpdateGraph();
+        }
+
+        private void OnViewerMouseDown(object? sender, MsaglMouseEventArgs e)
+        {
+            if (!e.LeftButtonIsPressed)
+                return;
+
+            if (_viewer.ObjectUnderMouseCursor?.DrawingObject is Node node)
+            {
+                SelectedNode = node;
+
+                if (IsCreateEdgeMode)
+                {
+                    if (_firstNodeId == null)
+                    {
+                        _firstNodeId = node.Id;
+                    }
+                    else
+                    {
+                        var pair = new[] { _firstNodeId, node.Id };
+                        _firstNodeId = null;
+
+                        if (AddEdgeCommand?.CanExecute(pair) == true)
+                            AddEdgeCommand.Execute(pair);
+                    }
+                }
+            }
+            else
+            {
+                SelectedNode = null;
+                _firstNodeId = null;
+            }
+        }
+
+        private static void OnIsCreateEdgeModeChanged(
+            DependencyObject d,
+            DependencyPropertyChangedEventArgs e)
+        {
+            ((BindableGraphViewer)d)._firstNodeId = null;
+        }
+
+        private static void OnGraphSourceChanged(
+            DependencyObject d,
+            DependencyPropertyChangedEventArgs e)
+        {
+            ((BindableGraphViewer)d).UpdateGraph();
+        }
+
+        private void UpdateGraph()
+        {
+            if (_viewer == null || GraphSource == null)
+                return;
+
+            _viewer.Graph = GraphSource;
+        }
+    }
 }
