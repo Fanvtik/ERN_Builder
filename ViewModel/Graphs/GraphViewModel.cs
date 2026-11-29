@@ -96,10 +96,10 @@ namespace ERN_Builder.ViewModel.Graphs
         };
 
         public GraphViewModel(
-    IGraphRepository service,
-    IMapper mapper,
-    IAttachDialog attachDialog,
-    IImageRepository imageService)
+            IGraphRepository service,
+            IMapper mapper,
+            IAttachDialog attachDialog,
+            IImageRepository imageService)
         {
             _service = service;
             _mapper = mapper;
@@ -205,6 +205,29 @@ namespace ERN_Builder.ViewModel.Graphs
             _attachedSigns.Clear();
             _undoStack.Clear();
             Graph = _mapper.Map<GraphDTO>(loadedGraph);
+
+            // Відновлюємо прив'язані знаки з БД за номером №... у Label
+            using (var db = new ERN_Builder.Data.DBContextFactory().CreateDbContext(Array.Empty<string>()))
+            {
+                var allSigns = db.Signs.ToList();
+                foreach (var node in Graph.Nodes)
+                {
+                    if (!string.IsNullOrEmpty(node.Label) && node.Label.Contains('№'))
+                    {
+                        var numStr = node.Label.Split('№').LastOrDefault()?.Trim();
+                        if (int.TryParse(numStr, out int signNum))
+                        {
+                            var matchedSign = allSigns.FirstOrDefault(s => s.Number == signNum);
+                            if (matchedSign != null)
+                                _attachedSigns[node.VertexId] = matchedSign;
+                        }
+
+                        // Залишаємо чистий підпис вершини на екрані
+                        node.Label = node.Label.Split('\n')[0].Trim();
+                    }
+                }
+            }
+
             _nodeCounter = Graph.Nodes.Count;
             RefreshGraph();
 
@@ -449,7 +472,7 @@ namespace ERN_Builder.ViewModel.Graphs
         }
 
         [RelayCommand]
-        private void AttachSign()
+        private async Task AttachSign()
         {
             if (Graph == null || SelectedNode == null)
             {
@@ -520,8 +543,7 @@ namespace ERN_Builder.ViewModel.Graphs
             if (nodeModel != null)
             {
                 _attachedSigns[nodeModel.VertexId] = selectedSign;
-                string baseLabel = nodeModel.Label.Split('\n')[0];
-                nodeModel.Label = $"{baseLabel}\n№{selectedSign.Number}";
+                nodeModel.Label = (nodeModel.Label ?? nodeModel.VertexId).Split('\n')[0].Trim();
                 RefreshGraph();
 
                 var updatedNode = GraphContainer.FindNode(nodeModel.VertexId);
@@ -533,6 +555,7 @@ namespace ERN_Builder.ViewModel.Graphs
             }
 
             Status = $"До вершини {SelectedNode?.Id} прив'язано знак \"{selectedSign.Name}\"";
+            await SaveGraphAsync();
         }
 
         [RelayCommand]
@@ -542,13 +565,42 @@ namespace ERN_Builder.ViewModel.Graphs
 
             try
             {
-                var entity = _mapper.Map<Model.Graph.Graph>(Graph);
+                var entity = new Model.Graph.Graph
+                {
+                    Id = Graph.Id,
+                    Name = Graph.Name,
+                    Nodes = Graph.Nodes.Select(n =>
+                    {
+                        string cleanLabel = (n.Label ?? n.VertexId).Split('\n')[0].Trim();
+                        string labelToSave = _attachedSigns.TryGetValue(n.VertexId, out var sign)
+                            ? $"{cleanLabel}\n№{sign.Number}"
+                            : cleanLabel;
+
+                        return new Model.Graph.Node
+                        {
+                            VertexId = n.VertexId,
+                            Label = labelToSave,
+                            GraphId = Graph.Id
+                        };
+                    }).ToList(),
+                    Edges = Graph.Edges.Select(e => new Model.Graph.Edge
+                    {
+                        Source = e.Source,
+                        Target = e.Target,
+                        Distance = (int)Math.Round(e.Weight),
+                        Capacity = (int)Math.Round(e.Weight),
+                        GraphId = Graph.Id
+                    }).ToList()
+                };
+
                 await _service.UpdateAsync(entity);
-                Status = "Граф збережено";
+                Status = $"Граф збережено (вузлів: {entity.Nodes.Count}, ребер: {entity.Edges.Count})";
             }
             catch (Exception ex)
             {
-                System.Windows.MessageBox.Show(ex.Message, "Помилка збереження графа");
+                System.Windows.MessageBox.Show(
+                    ex.InnerException?.Message ?? ex.Message,
+                    "Помилка збереження графа");
             }
         }
 
