@@ -1,6 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.Msagl.Drawing;
 using Microsoft.Msagl.WpfGraphControl;
 
@@ -99,7 +100,8 @@ namespace ERN_Builder.Controls
                 return;
 
             _viewer.LayoutEditingEnabled = false;
-            _viewer.Graph = GraphSource;
+			_viewer.NeedToCalculateLayout = false;
+			_viewer.Graph = GraphSource;
             _viewer.LayoutEditingEnabled = !IsCreateEdgeMode;
         }
 

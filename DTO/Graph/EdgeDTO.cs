@@ -14,7 +14,7 @@ namespace ERN_Builder.DTO.Graph
         private string target = "";
 
         [ObservableProperty]
-        private double weight = 1;
+        private double weight;
 
         [ObservableProperty]
         private int graphId;
