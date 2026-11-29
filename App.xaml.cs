@@ -19,6 +19,7 @@ using ERN_Builder.Interface.Repository;
 using ERN_Builder.Interface.Navigation;
 using ERN_Builder.Interface.Dialog;
 using ERN_Builder.Service.Dialog;
+using ERN_Builder.Repository.Graph;
 
 
 namespace ERN_Builder
