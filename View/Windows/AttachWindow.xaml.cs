@@ -4,49 +4,67 @@ using System.Windows;
 
 namespace ERN_Builder.View.Windows
 {
-	public partial class AttachWindow : Window
-	{
-		private readonly ISignRepository _repository;
+    public partial class AttachWindow : Window
+    {
+        private readonly ISignRepository _signRepository;
+        private readonly IGraphRepository _graphRepository;
 
-		public Sign? SelectedSign { get; private set; }
+        public object? SelectedItem { get; private set; }
+        public Sign? SelectedSign => SelectedItem as Sign;
+        public Model.Graph.Graph? SelectedGraph => SelectedItem as Model.Graph.Graph;
 
-		public AttachWindow(ISignRepository repository)
-		{
-			InitializeComponent();
-			_repository = repository;
+        public AttachWindow(
+            ISignRepository signRepository,
+            IGraphRepository graphRepository)
+        {
+            InitializeComponent();
+            _signRepository = signRepository;
+            _graphRepository = graphRepository;
 
-			Loaded += SignSelectionWindow_Loaded;
-		}
+            Loaded += AttachWindow_Loaded;
+        }
 
-		private async void SignSelectionWindow_Loaded(
-			object sender, RoutedEventArgs e)
-		{
-			try
-			{
-				SignsList.ItemsSource = await _repository.GetAllAsync();
-			}
-			catch (Exception ex)
-			{
-				MessageBox.Show(
-					ex.Message,
-					"Ошибка загрузки знаков",
-					MessageBoxButton.OK,
-					MessageBoxImage.Error);
+        private async void AttachWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                SignsList.ItemsSource = await _signRepository.GetAllAsync();
+                GraphsList.ItemsSource = await _graphRepository.GetAllAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.Message,
+                    "Помилка завантаження даних",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
 
-				Close();
-			}
-		}
+                Close();
+            }
+        }
 
-		private void Select_Click(object sender, RoutedEventArgs e)
-		{
-			if (SignsList.SelectedItem is not Sign sign)
-			{
-				MessageBox.Show("Выберите знак");
-				return;
-			}
+        private void Select_Click(object sender, RoutedEventArgs e)
+        {
+            if (AttachTabs.SelectedIndex == 0)
+            {
+                if (SignsList.SelectedItem is not Sign sign)
+                {
+                    MessageBox.Show("Оберіть дорожній знак");
+                    return;
+                }
+                SelectedItem = sign;
+            }
+            else
+            {
+                if (GraphsList.SelectedItem is not Model.Graph.Graph graph)
+                {
+                    MessageBox.Show("Оберіть граф");
+                    return;
+                }
+                SelectedItem = graph;
+            }
 
-			SelectedSign = sign;
-			DialogResult = true;
-		}
-	}
+            DialogResult = true;
+        }
+    }
 }

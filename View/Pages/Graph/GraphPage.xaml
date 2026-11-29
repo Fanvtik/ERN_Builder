@@ -146,7 +146,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Ліва частина: режим у ComboBox + поле ваги -->
+                <!-- Ліва частина: режим у ComboBox -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="Режим:"
                                VerticalAlignment="Center"
@@ -251,7 +251,7 @@
                     <!-- Середня частина зі скролом -->
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
-                            <!-- Пов'язаний знак: показується ТІЛЬКИ в режимі "Нічого" -->
+                            <!-- Пов'язаний знак / граф: показується ТІЛЬКИ в режимі "Нічого" -->
                             <StackPanel Margin="0,0,0,14">
                                 <StackPanel.Style>
                                     <Style TargetType="StackPanel">
@@ -271,7 +271,7 @@
                                     </Grid.ColumnDefinitions>
 
                                     <TextBlock Grid.Column="0"
-                                               Text="Пов'язаний знак"
+                                               Text="Пов'язаний знак / граф"
                                                FontSize="14"
                                                FontWeight="Bold"
                                                Foreground="#111827"
@@ -296,10 +296,7 @@
                                         <Style TargetType="Border">
                                             <Setter Property="Visibility" Value="Visible"/>
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding SelectedNode}" Value="{x:Null}">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding SelectedNode.UserData}" Value="{x:Null}">
+                                                <DataTrigger Binding="{Binding HasAttachedItem}" Value="False">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
@@ -318,14 +315,14 @@
                                                 Padding="8,3"
                                                 Margin="0,0,10,0"
                                                 VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding SelectedNode.UserData.Number}"
+                                            <TextBlock Text="{Binding AttachedBadge}"
                                                        FontSize="12"
                                                        FontWeight="Bold"
                                                        Foreground="#1D4ED8"/>
                                         </Border>
 
                                         <TextBlock Grid.Column="1"
-                                                   Text="{Binding SelectedNode.UserData.Name}"
+                                                   Text="{Binding AttachedName}"
                                                    FontSize="13"
                                                    FontWeight="Medium"
                                                    Foreground="#1F2937"

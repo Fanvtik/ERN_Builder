@@ -6,14 +6,13 @@ using ERN_Builder.Interface.Dialog;
 using ERN_Builder.Interface.Repository;
 using ERN_Builder.Model.Sign;
 using ERN_Builder.Service.Graph;
-using ERN_Builder.View.Pages.Sign;
 using Microsoft.Msagl.Drawing;
 
 namespace ERN_Builder.ViewModel.Graphs
 {
     public enum GraphMode
     {
-        None,       // 0 — Нічого (показує прив'язані знаки)
+        None,       // 0 — Нічого (показує прив'язані знаки/графи)
         CreateEdge, // 1 — Створення ребер
         Search,     // 2 — Дистанція (Дейкстра)
         MaxFlow     // 3 — Потік (Едмондс–Карп)
@@ -21,7 +20,7 @@ namespace ERN_Builder.ViewModel.Graphs
 
     public partial class GraphViewModel : ObservableObject
     {
-        private readonly Dictionary<string, Sign> _attachedSigns = new();
+        private readonly Dictionary<string, object> _attachedItems = new();
         private readonly GraphMementoService _mementoService;
         readonly IGraphRepository _service;
         private readonly IMapper _mapper;
@@ -52,6 +51,15 @@ namespace ERN_Builder.ViewModel.Graphs
 
         [ObservableProperty]
         private Node? selectedNode;
+
+        [ObservableProperty]
+        private bool hasAttachedItem;
+
+        [ObservableProperty]
+        private string attachedBadge = "";
+
+        [ObservableProperty]
+        private string attachedName = "";
 
         [ObservableProperty]
         private string status = "Граф порожній";
@@ -113,6 +121,35 @@ namespace ERN_Builder.ViewModel.Graphs
             _mementoService = mementoService;
         }
 
+        partial void OnSelectedNodeChanged(Node? value)
+        {
+            UpdateAttachedDisplay();
+        }
+
+        private void UpdateAttachedDisplay()
+        {
+            if (SelectedNode != null && _attachedItems.TryGetValue(SelectedNode.Id, out var item))
+            {
+                HasAttachedItem = true;
+                if (item is Sign sign)
+                {
+                    AttachedBadge = $"№{sign.Number}";
+                    AttachedName = sign.Name;
+                }
+                else if (item is Model.Graph.Graph g)
+                {
+                    AttachedBadge = $"Граф #{g.Id}";
+                    AttachedName = g.Name;
+                }
+            }
+            else
+            {
+                HasAttachedItem = false;
+                AttachedBadge = "";
+                AttachedName = "";
+            }
+        }
+
         partial void OnCurrentModeChanged(GraphMode value)
         {
             RefreshGraph();
@@ -132,13 +169,15 @@ namespace ERN_Builder.ViewModel.Graphs
             SaveNodePositions();
             GraphContainer = GraphDrawingFactory.Create(Graph, CurrentMode);
 
-            // Відновлюємо прив'язані знаки після перестворення MSAGL-вузлів
-            foreach (var pair in _attachedSigns)
+            // Відновлюємо прив'язані знаки/графи після перестворення MSAGL-вузлів
+            foreach (var pair in _attachedItems)
             {
                 var msaglNode = GraphContainer.FindNode(pair.Key);
                 if (msaglNode != null)
                     msaglNode.UserData = pair.Value;
             }
+
+            UpdateAttachedDisplay();
         }
 
         private void SaveUndoState()
@@ -195,34 +234,49 @@ namespace ERN_Builder.ViewModel.Graphs
             if (loadedGraph == null)
                 throw new Exception("Graph was not Found");
 
-            _attachedSigns.Clear();
+            _attachedItems.Clear();
             _mementoService.Clear();
             Graph = _mapper.Map<GraphDTO>(loadedGraph);
             GraphName = Graph.Name;
 
-            // Відновлюємо прив'язані знаки з БД за номером №... у Label
+            // Відновлюємо прив'язані знаки (№...) та графи (Г#...) з БД
             using (var db = new ERN_Builder.Data.DBContextFactory().CreateDbContext(Array.Empty<string>()))
             {
                 var allSigns = db.Signs.ToList();
+                var allGraphs = db.Graphes.ToList();
+
                 foreach (var node in Graph.Nodes)
                 {
-                    if (!string.IsNullOrEmpty(node.Label) && node.Label.Contains('№'))
+                    if (string.IsNullOrEmpty(node.Label))
+                        continue;
+
+                    if (node.Label.Contains('№'))
                     {
                         var numStr = node.Label.Split('№').LastOrDefault()?.Trim();
                         if (int.TryParse(numStr, out int signNum))
                         {
                             var matchedSign = allSigns.FirstOrDefault(s => s.Number == signNum);
                             if (matchedSign != null)
-                                _attachedSigns[node.VertexId] = matchedSign;
+                                _attachedItems[node.VertexId] = matchedSign;
                         }
-
-                        // Залишаємо чистий підпис вершини на екрані
+                        node.Label = node.Label.Split('\n')[0].Trim();
+                    }
+                    else if (node.Label.Contains("Г#"))
+                    {
+                        var idStr = node.Label.Split("Г#").LastOrDefault()?.Trim();
+                        if (int.TryParse(idStr, out int graphId))
+                        {
+                            var matchedGraph = allGraphs.FirstOrDefault(g => g.Id == graphId);
+                            if (matchedGraph != null)
+                                _attachedItems[node.VertexId] = matchedGraph;
+                        }
                         node.Label = node.Label.Split('\n')[0].Trim();
                     }
                 }
             }
 
             _nodeCounter = Graph.Nodes.Count;
+            SelectedNode = null;
             RefreshGraph();
 
             Status = "Граф завантажено";
@@ -306,7 +360,7 @@ namespace ERN_Builder.ViewModel.Graphs
             SaveUndoState();
             Graph.Nodes.Clear();
             Graph.Edges.Clear();
-            _attachedSigns.Clear();
+            _attachedItems.Clear();
             _nodeCounter = 0;
             SelectedNode = null;
             SelectedEdge = null;
@@ -345,7 +399,7 @@ namespace ERN_Builder.ViewModel.Graphs
             foreach (var edge in edgesToRemove)
                 Graph.Edges.Remove(edge);
 
-            _attachedSigns.Remove(id);
+            _attachedItems.Remove(id);
             RefreshGraph();
         }
 
@@ -418,7 +472,7 @@ namespace ERN_Builder.ViewModel.Graphs
             SaveUndoState();
             Graph.Nodes.Clear();
             Graph.Edges.Clear();
-            _attachedSigns.Clear();
+            _attachedItems.Clear();
 
             string p = $"G{Graph.Id}_";
             string center = $"{p}C0";
@@ -476,26 +530,34 @@ namespace ERN_Builder.ViewModel.Graphs
                 return;
             }
 
-            var selectedSign = await _dialogService.ShowAsync();
-            if (selectedSign == null)
+            var selectedItem = await _dialogService.ShowAsync();
+            if (selectedItem == null)
                 return;
 
             var nodeModel = Graph.Nodes.FirstOrDefault(n => n.VertexId == SelectedNode.Id);
             if (nodeModel != null)
             {
-                _attachedSigns[nodeModel.VertexId] = selectedSign;
+                _attachedItems[nodeModel.VertexId] = selectedItem;
                 nodeModel.Label = (nodeModel.Label ?? nodeModel.VertexId).Split('\n')[0].Trim();
                 RefreshGraph();
 
                 var updatedNode = GraphContainer.FindNode(nodeModel.VertexId);
                 if (updatedNode != null)
                 {
-                    updatedNode.UserData = selectedSign;
+                    updatedNode.UserData = selectedItem;
                     SelectedNode = updatedNode;
                 }
+
+                UpdateAttachedDisplay();
             }
 
-            Status = $"До вершини {SelectedNode?.Id} прив'язано знак \"{selectedSign.Name}\"";
+            Status = selectedItem switch
+            {
+                Sign s => $"До вершини {SelectedNode?.Id} прив'язано знак \"{s.Name}\"",
+                Model.Graph.Graph g => $"До вершини {SelectedNode?.Id} прив'язано граф \"{g.Name}\"",
+                _ => $"До вершини {SelectedNode?.Id} прив'язано об'єкт"
+            };
+
             await SaveGraphAsync();
         }
 
@@ -539,9 +601,15 @@ namespace ERN_Builder.ViewModel.Graphs
                     Nodes = Graph.Nodes.Select(n =>
                     {
                         string cleanLabel = (n.Label ?? n.VertexId).Split('\n')[0].Trim();
-                        string labelToSave = _attachedSigns.TryGetValue(n.VertexId, out var sign)
-                            ? $"{cleanLabel}\n№{sign.Number}"
-                            : cleanLabel;
+                        string labelToSave = cleanLabel;
+
+                        if (_attachedItems.TryGetValue(n.VertexId, out var item))
+                        {
+                            if (item is Sign sign)
+                                labelToSave = $"{cleanLabel}\n№{sign.Number}";
+                            else if (item is Model.Graph.Graph g)
+                                labelToSave = $"{cleanLabel}\nГ#{g.Id}";
+                        }
 
                         return new Model.Graph.Node
                         {

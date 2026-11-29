@@ -1,7 +1,7 @@
 ﻿<Window x:Class="ERN_Builder.View.Windows.AttachWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Выбор дорожного знака"
+        Title="Прикріплення до вершини"
         Height="450"
         Width="380"
         WindowStartupLocation="CenterOwner"
@@ -13,23 +13,36 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <ListBox x:Name="SignsList"
-                 DisplayMemberPath="Name"
-                 FontSize="14"
-                 SelectionMode="Single"/>
+        <TabControl x:Name="AttachTabs" Grid.Row="0">
+            <TabItem Header="Дорожні знаки">
+                <ListBox x:Name="SignsList"
+                         DisplayMemberPath="Name"
+                         FontSize="14"
+                         SelectionMode="Single"
+                         Margin="0,6,0,0"/>
+            </TabItem>
+
+            <TabItem Header="Графи">
+                <ListBox x:Name="GraphsList"
+                         DisplayMemberPath="Name"
+                         FontSize="14"
+                         SelectionMode="Single"
+                         Margin="0,6,0,0"/>
+            </TabItem>
+        </TabControl>
 
         <StackPanel Grid.Row="1"
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"
                     Margin="0,12,0,0">
 
-            <Button Content="Отмена"
+            <Button Content="Скасувати"
                     Width="90"
                     Height="32"
                     Margin="0,0,8,0"
                     IsCancel="True"/>
 
-            <Button Content="Выбрать"
+            <Button Content="Обрати"
                     Width="90"
                     Height="32"
                     IsDefault="True"
