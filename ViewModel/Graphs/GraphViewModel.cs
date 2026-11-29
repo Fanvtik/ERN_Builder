@@ -2,10 +2,11 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ERN_Builder.DTO.Graph;
+using ERN_Builder.Interface.Dialog;
+using ERN_Builder.Interface.Repository;
 using ERN_Builder.Model.Sign;
 using ERN_Builder.Service.Graph;
 using Microsoft.Msagl.Drawing;
-using ERN_Builder.Interface.Repository;
 
 namespace ERN_Builder.ViewModel.Graphs
 {
@@ -23,6 +24,8 @@ namespace ERN_Builder.ViewModel.Graphs
         private readonly Stack<(List<Model.Graph.Node> Nodes, List<EdgeDTO> Edges)> _undoStack = new();
         readonly IGraphRepository _service;
         private readonly IMapper _mapper;
+        private readonly IAttachDialog _dialogService;
+        private readonly IImageRepository _imageService;
         int _nodeCounter = 0;
 
         [ObservableProperty]
@@ -92,10 +95,16 @@ namespace ERN_Builder.ViewModel.Graphs
             _ => "Оберіть режим (Дистанція / Потік)"
         };
 
-        public GraphViewModel(IGraphRepository service, IMapper mapper)
+        public GraphViewModel(
+    IGraphRepository service,
+    IMapper mapper,
+    IAttachDialog attachDialog,
+    IImageRepository imageService)
         {
             _service = service;
             _mapper = mapper;
+            _dialogService = attachDialog;
+            _imageService = imageService;
         }
 
         partial void OnCurrentModeChanged(GraphMode value)
@@ -417,21 +426,26 @@ namespace ERN_Builder.ViewModel.Graphs
         [RelayCommand]
         private void DetailNode()
         {
-            if (SelectedNode == null)
-            {
-                Status = "Оберіть вершину для деталізації";
+            if (SelectedNode == null || Graph == null)
                 return;
-            }
 
-            var signInfo = SelectedNode.UserData is Sign sign
-                ? $"№{sign.Number} — {sign.Name}"
-                : "Не прив'язано";
+            var nodeModel = Graph.Nodes.FirstOrDefault(n => n.VertexId == SelectedNode.Id);
+            string label = nodeModel?.Label ?? SelectedNode.Id;
+            string nodeKey = $"{Graph.Id}_{SelectedNode.Id}";
 
-            System.Windows.MessageBox.Show(
-                $"Вузол: {SelectedNode.Id}\nПов'язаний знак: {signInfo}",
-                $"Деталі вузла {SelectedNode.Id}",
-                System.Windows.MessageBoxButton.OK,
-                System.Windows.MessageBoxImage.Information);
+            var signs = new List<object>();
+
+            if (nodeModel?.Signs != null)
+                signs.AddRange(nodeModel.Signs);
+
+            if (SelectedNode.UserData != null && !signs.Contains(SelectedNode.UserData))
+                signs.Add(SelectedNode.UserData);
+
+            var window = new ERN_Builder.View.IntersectionDetailWindow(nodeKey, label, signs, _imageService)
+            {
+                Owner = System.Windows.Application.Current.MainWindow
+            };
+            window.ShowDialog();
         }
 
         [RelayCommand]
