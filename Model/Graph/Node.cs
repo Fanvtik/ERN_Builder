@@ -11,5 +11,7 @@
         public List<Sign.Sign> Signs { get; set; }=new();
         public int GraphId { get; set; }
 		public Graph Graph { get; set; } = default!;
-	}
+        public int? SubGraphId { get; set; }
+        public Graph? SubGraph { get; set; }
+    }
 }

@@ -91,6 +91,28 @@ namespace ERN_Builder.Service
 			_context.Signs.Remove(sign);
 			await _context.SaveChangesAsync();
 		}
+		public async Task UpdateNodeSignsAsync(int nodeId, IEnumerable<int> signIds)
+		{
+			var node = await _context.Nodes
+				.Include(n => n.Signs)
+				.FirstOrDefaultAsync(n => n.Id == nodeId);
+
+			if (node == null)
+				throw new Exception("Вершину не знайдено");
+
+			var ids = signIds.Distinct().ToList();
+
+			var signs = await _context.Signs
+				.Where(s => ids.Contains(s.Id))
+				.ToListAsync();
+
+			node.Signs.Clear();
+
+			foreach (var sign in signs)
+				node.Signs.Add(sign);
+
+			await _context.SaveChangesAsync();
+		}
 	}
 }
 

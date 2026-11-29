@@ -24,5 +24,21 @@ namespace ERN_Builder.Data
 
 		public DbSet<Sign> Signs => Set<Sign>();
 		public DbSet<SignCategory> SignCategories => Set<SignCategory>();
+		protected override void OnModelCreating(ModelBuilder modelBuilder)
+		{
+			base.OnModelCreating(modelBuilder);
+
+			modelBuilder.Entity<Node>()
+				.HasOne(n => n.Graph)
+				.WithMany(g => g.Nodes)
+				.HasForeignKey(n => n.GraphId)
+				.OnDelete(DeleteBehavior.Cascade);
+
+			modelBuilder.Entity<Node>()
+				.HasOne(n => n.SubGraph)
+				.WithMany(g => g.SubGraphNodes)
+				.HasForeignKey(n => n.SubGraphId)
+				.OnDelete(DeleteBehavior.Restrict);
+		}
 	}
 }

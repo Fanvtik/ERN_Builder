@@ -9,6 +9,8 @@ using System.Threading.Tasks;
 
 namespace ERN_Builder.Interface.Repository
 {
-    public interface ISignRepository : IRepositoryWithImage<Sign> { }
+    public interface ISignRepository : IRepositoryWithImage<Sign> {
+		Task UpdateNodeSignsAsync(int nodeId, IEnumerable<int> signIds);
+	}
 
 }

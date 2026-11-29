@@ -1,4 +1,4 @@
-﻿namespace ERN_Builder.Interface.Dialog
+namespace ERN_Builder.Interface.Dialog
 {
     public interface IAttachDialog
     {
