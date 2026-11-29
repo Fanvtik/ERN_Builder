@@ -68,6 +68,7 @@ namespace ERN_Builder.Controls
             InitializeComponent();
 
             _viewer = new GraphViewer();
+            _viewer.LayoutEditingEnabled = false;
             _viewer.BindToPanel(ViewerContainer);
             _viewer.MouseDown += OnViewerMouseDown;
 
@@ -75,10 +76,14 @@ namespace ERN_Builder.Controls
         }
 
         private static void OnIsCreateEdgeModeChanged(
-            DependencyObject d,
-            DependencyPropertyChangedEventArgs e)
+    DependencyObject d,
+    DependencyPropertyChangedEventArgs e)
         {
-            ((BindableGraphViewer)d)._firstNodeId = null;
+            var control = (BindableGraphViewer)d;
+            control._firstNodeId = null;
+
+            if (control._viewer != null)
+                control._viewer.LayoutEditingEnabled = !(bool)e.NewValue;
         }
 
         private static void OnGraphSourceChanged(
@@ -93,7 +98,9 @@ namespace ERN_Builder.Controls
             if (_viewer == null || GraphSource == null)
                 return;
 
+            _viewer.LayoutEditingEnabled = false;
             _viewer.Graph = GraphSource;
+            _viewer.LayoutEditingEnabled = !IsCreateEdgeMode;
         }
 
         public static readonly DependencyProperty EditEdgeCommandProperty =
@@ -116,6 +123,10 @@ namespace ERN_Builder.Controls
 
             var drawingObj = _viewer.ObjectUnderMouseCursor?.DrawingObject;
 
+            // Якщо клікнули по тексту (Label) — дістаємо його власника (Node або Edge)
+            if (drawingObj is Microsoft.Msagl.Drawing.Label lbl)
+                drawingObj = lbl.Owner;
+
             if (drawingObj is Node node)
             {
                 SelectedNode = node;
@@ -126,7 +137,7 @@ namespace ERN_Builder.Controls
                     {
                         _firstNodeId = node.Id;
                     }
-                    else
+                    else if (_firstNodeId != node.Id)
                     {
                         var pair = new[] { _firstNodeId, node.Id };
                         _firstNodeId = null;
@@ -139,10 +150,8 @@ namespace ERN_Builder.Controls
                     }
                 }
             }
-            else if (!IsCreateEdgeMode &&
-         (drawingObj is Edge || (drawingObj is Microsoft.Msagl.Drawing.Label lbl && lbl.Owner is Edge)))
+            else if (!IsCreateEdgeMode && drawingObj is Edge targetEdge)
             {
-                var targetEdge = drawingObj as Edge ?? (Edge)((Microsoft.Msagl.Drawing.Label)drawingObj).Owner;
                 var pair = new[] { targetEdge.Source, targetEdge.Target };
 
                 Dispatcher.BeginInvoke(() =>
