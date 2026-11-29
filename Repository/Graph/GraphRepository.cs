@@ -18,7 +18,10 @@ namespace ERN_Builder.Repository.Graph
 
         public async Task<List<Model.Graph.Graph>> GetAllAsync()
         {
-            return await _context.Graphes.AsNoTracking().ToListAsync();
+            return await _context.Graphes
+                .AsNoTracking()
+                .Include(g => g.Nodes)
+                .ToListAsync();
         }
 
         public async Task<Model.Graph.Graph?> GetByIdAsync(int id)

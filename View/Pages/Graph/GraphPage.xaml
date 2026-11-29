@@ -118,11 +118,18 @@
                     Style="{StaticResource ToolbarButtonStyle}"
                     Margin="0,0,16,0"/>
 
-            <TextBlock Text="{Binding Graph.Name, FallbackValue='Мережа 1'}"
-                       FontSize="28"
-                       FontWeight="Bold"
-                       Foreground="#111827"
-                       VerticalAlignment="Center"/>
+            <TextBox Text="{Binding GraphName, UpdateSourceTrigger=PropertyChanged}"
+                     FontSize="28"
+                     FontWeight="Bold"
+                     Foreground="#111827"
+                     Background="Transparent"
+                     BorderBrush="#CBD5E1"
+                     BorderThickness="0,0,0,1"
+                     Padding="4,2"
+                     MinWidth="240"
+                     VerticalAlignment="Center"
+                     VerticalContentAlignment="Center"
+                     ToolTip="Натисніть, щоб змінити назву графа"/>
         </StackPanel>
 
         <!-- Верхня панель інструментів -->
@@ -158,21 +165,6 @@
                         <ComboBoxItem Content="Дистанція (Дейкстра)"/>
                         <ComboBoxItem Content="Потік (Едмондс–Карп)"/>
                     </ComboBox>
-
-                    <!--<TextBlock Text="{Binding WeightLabel}"
-                               VerticalAlignment="Center"
-                               FontSize="13"
-                               FontWeight="SemiBold"
-                               Foreground="#475569"
-                               Margin="18,0,6,0"/>-->
-                    <!--<TextBox Text="{Binding EdgeWeight, UpdateSourceTrigger=PropertyChanged}"
-                             Width="56"
-                             Height="32"
-                             VerticalContentAlignment="Center"
-                             HorizontalContentAlignment="Center"
-                             FontSize="13"
-                             BorderBrush="#CBD5E1"
-                             BorderThickness="1"/>-->
                 </StackPanel>
 
                 <!-- Права частина: Скасувати (Ctrl+Z) + Зберегти -->

@@ -6,6 +6,7 @@ using ERN_Builder.Interface.Dialog;
 using ERN_Builder.Interface.Repository;
 using ERN_Builder.Model.Sign;
 using ERN_Builder.Service.Graph;
+using ERN_Builder.View.Pages.Sign;
 using Microsoft.Msagl.Drawing;
 
 namespace ERN_Builder.ViewModel.Graphs
@@ -21,7 +22,7 @@ namespace ERN_Builder.ViewModel.Graphs
     public partial class GraphViewModel : ObservableObject
     {
         private readonly Dictionary<string, Sign> _attachedSigns = new();
-        private readonly Stack<(List<Model.Graph.Node> Nodes, List<EdgeDTO> Edges)> _undoStack = new();
+        private readonly GraphMementoService _mementoService;
         readonly IGraphRepository _service;
         private readonly IMapper _mapper;
         private readonly IAttachDialog _dialogService;
@@ -33,6 +34,9 @@ namespace ERN_Builder.ViewModel.Graphs
 
         [ObservableProperty]
         private GraphDTO? graph;
+
+        [ObservableProperty]
+        private string graphName = "";
 
         [ObservableProperty]
         private EdgeDTO? selectedEdge;
@@ -99,12 +103,14 @@ namespace ERN_Builder.ViewModel.Graphs
             IGraphRepository service,
             IMapper mapper,
             IAttachDialog attachDialog,
-            IImageRepository imageService)
+            IImageRepository imageService,
+            GraphMementoService mementoService)
         {
             _service = service;
             _mapper = mapper;
             _dialogService = attachDialog;
             _imageService = imageService;
+            _mementoService = mementoService;
         }
 
         partial void OnCurrentModeChanged(GraphMode value)
@@ -138,45 +144,29 @@ namespace ERN_Builder.ViewModel.Graphs
         private void SaveUndoState()
         {
             if (Graph == null) return;
-
-            var nodesCopy = Graph.Nodes.Select(n => new Model.Graph.Node
-            {
-                Id = n.Id,
-                VertexId = n.VertexId,
-                Label = n.Label,
-                GraphId = n.GraphId,
-                PosX = n.PosX,
-                PosY = n.PosY
-            }).ToList();
-
-            var edgesCopy = Graph.Edges.Select(e => new EdgeDTO
-            {
-                Id = e.Id,
-                Source = e.Source,
-                Target = e.Target,
-                Weight = e.Weight,
-                GraphId = e.GraphId
-            }).ToList();
-
-            _undoStack.Push((nodesCopy, edgesCopy));
+            _mementoService.Save(Graph);
         }
 
         [RelayCommand]
         private void Undo()
         {
-            if (Graph == null || _undoStack.Count == 0)
+            if (Graph == null || !_mementoService.CanUndo)
             {
                 Status = "Немає дій для скасування";
                 return;
             }
 
-            var (nodes, edges) = _undoStack.Pop();
+            var memento = _mementoService.Undo();
+            if (memento == null) return;
+
+            Graph.Name = memento.Name;
+            GraphName = memento.Name;
 
             Graph.Nodes.Clear();
-            foreach (var n in nodes) Graph.Nodes.Add(n);
+            foreach (var n in memento.Nodes) Graph.Nodes.Add(n);
 
             Graph.Edges.Clear();
-            foreach (var e in edges) Graph.Edges.Add(e);
+            foreach (var e in memento.Edges) Graph.Edges.Add(e);
 
             SelectedNode = null;
             SelectedEdge = null;
@@ -206,8 +196,9 @@ namespace ERN_Builder.ViewModel.Graphs
                 throw new Exception("Graph was not Found");
 
             _attachedSigns.Clear();
-            _undoStack.Clear();
+            _mementoService.Clear();
             Graph = _mapper.Map<GraphDTO>(loadedGraph);
+            GraphName = Graph.Name;
 
             // Відновлюємо прив'язані знаки з БД за номером №... у Label
             using (var db = new ERN_Builder.Data.DBContextFactory().CreateDbContext(Array.Empty<string>()))
@@ -530,8 +521,15 @@ namespace ERN_Builder.ViewModel.Graphs
         {
             if (Graph == null) return;
 
+            if (string.IsNullOrWhiteSpace(GraphName))
+            {
+                Status = "Назва графа не може бути порожньою";
+                return;
+            }
+
             try
             {
+                Graph.Name = GraphName.Trim();
                 SaveNodePositions();
 
                 var entity = new Model.Graph.Graph

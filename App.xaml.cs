@@ -85,7 +85,7 @@ namespace ERN_Builder
 
                     services.AddTransient<ISignCategoryRepository,SignCategoryRepository>();
 
-                  
+                    services.AddTransient<GraphMementoService>();
 
                 })
 				.Build();
