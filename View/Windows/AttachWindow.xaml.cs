@@ -1,52 +1,26 @@
 ﻿using ERN_Builder.Interface.Repository;
+using ERN_Builder.Model.Graph;
 using ERN_Builder.Model.Sign;
+using ERN_Builder.ViewModel.Graphs;
 using System.Windows;
 
 namespace ERN_Builder.View.Windows
 {
 	public partial class AttachWindow : Window
 	{
-		private readonly ISignRepository _repository;
+		private readonly AttachViewModel _viewModel;
 
-		public Sign? SelectedSign { get; private set; }
-
-		public AttachWindow(ISignRepository repository)
+		public AttachWindow(AttachViewModel viewModel)
 		{
 			InitializeComponent();
-			_repository = repository;
 
-			Loaded += SignSelectionWindow_Loaded;
-		}
+			_viewModel = viewModel;
+			DataContext = viewModel;
 
-		private async void SignSelectionWindow_Loaded(
-			object sender, RoutedEventArgs e)
-		{
-			try
-			{
-				SignsList.ItemsSource = await _repository.GetAllAsync();
-			}
-			catch (Exception ex)
-			{
-				MessageBox.Show(
-					ex.Message,
-					"Ошибка загрузки знаков",
-					MessageBoxButton.OK,
-					MessageBoxImage.Error);
+			viewModel.CloseAction = Close;
 
-				Close();
-			}
-		}
-
-		private void Select_Click(object sender, RoutedEventArgs e)
-		{
-			if (SignsList.SelectedItem is not Sign sign)
-			{
-				MessageBox.Show("Выберите знак");
-				return;
-			}
-
-			SelectedSign = sign;
-			DialogResult = true;
+			Loaded += async (_, _) =>
+				await viewModel.LoadAsync();
 		}
 	}
 }

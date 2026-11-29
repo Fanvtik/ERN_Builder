@@ -1,32 +1,35 @@
 ﻿using ERN_Builder.Interface.Dialog;
 using ERN_Builder.Interface.Repository;
+using ERN_Builder.Model.Graph;
 using ERN_Builder.Model.Sign;
 using ERN_Builder.View.Windows;
+using ERN_Builder.ViewModel.Graphs;
+using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 
 
 namespace ERN_Builder.Service.Dialog
 {
-	public class AttachDailogService:IAttachDialog
+	public class AttachDailogService : IAttachDialog
 	{
-		private readonly ISignRepository _repository;
+		private readonly IServiceProvider _serviceProvider;
 
-		public AttachDailogService(ISignRepository repository)
+		public AttachDailogService(IServiceProvider serviceProvider)
 		{
-			_repository = repository;
+			_serviceProvider = serviceProvider;
 		}
 
-		public Task<Sign?> ShowAsync()
+		public Task<bool> ShowAsync(Model.Graph.Node node)
 		{
-			var window = new AttachWindow(_repository)
+			var viewModel = ActivatorUtilities.CreateInstance<AttachViewModel>(
+				_serviceProvider, node);
+
+			var window = new AttachWindow(viewModel)
 			{
 				Owner = Application.Current?.MainWindow
 			};
 
-			var result = window.ShowDialog();
-
-			return Task.FromResult(
-				result == true ? window.SelectedSign : null);
+			return Task.FromResult(window.ShowDialog() == true);
 		}
 	}
 }

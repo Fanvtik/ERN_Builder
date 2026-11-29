@@ -27,7 +27,7 @@ namespace ERN_Builder.Service.Graph
 					continue;
 
 				var node = graph.AddNode(nodeModel.VertexId);
-
+				node.UserData = nodeModel;
 				node.LabelText = (nodeModel.Label ?? nodeModel.VertexId)
 					.Split('\n')[0].Trim();
 

@@ -65,6 +65,7 @@ namespace ERN_Builder
 
 					services.AddTransient<GraphPage>();
 					services.AddTransient<GraphViewModel>();
+					services.AddTransient<AttachViewModel>();
 					services.AddTransient<IAttachDialog, AttachDailogService>();
 
 					services.AddTransient<IGraphRepository,GraphRepository>();

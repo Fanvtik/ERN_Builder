@@ -8,32 +8,58 @@
         ResizeMode="NoResize">
 
     <Grid Margin="15">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
 
-        <ListBox x:Name="SignsList"
-                 DisplayMemberPath="Name"
-                 FontSize="14"
-                 SelectionMode="Single"/>
+        <StackPanel Grid.Column="0">
+            <TextBlock Text="Доступні"
+                       FontWeight="Bold"
+                       Margin="0,0,0,10"/>
 
-        <StackPanel Grid.Row="1"
+            <ListBox ItemsSource="{Binding Signs}"
+                     SelectedItem="{Binding SelectedSign}"
+                     DisplayMemberPath="Name"/>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Margin="10">
+
+            <Button Content="→"
+                    Command="{Binding AttachCommand}"
+                    Margin="0,5"/>
+
+            <Button Content="←"
+                    Command="{Binding DetachCommand}"
+                    Margin="0,5"/>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2">
+            <TextBlock Text="Прікріплені"
+                       FontWeight="Bold"
+                       Margin="0,0,0,10"/>
+
+            <ListBox ItemsSource="{Binding AttachedSigns}"
+                     SelectedItem="{Binding SelectedAttachedSign}"
+                     DisplayMemberPath="Name"/>
+        </StackPanel>
+
+        <StackPanel Grid.Column="0"
+                    Grid.ColumnSpan="3"
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"
-                    Margin="0,12,0,0">
+                    VerticalAlignment="Bottom">
+
+            <Button Content="Сохранить"
+                    Command="{Binding SaveCommand}"
+                    Margin="5"/>
 
             <Button Content="Отмена"
-                    Width="90"
-                    Height="32"
-                    Margin="0,0,8,0"
-                    IsCancel="True"/>
-
-            <Button Content="Выбрать"
-                    Width="90"
-                    Height="32"
-                    IsDefault="True"
-                    Click="Select_Click"/>
+                    Command="{Binding CancelCommand}"
+                    Margin="5"/>
         </StackPanel>
     </Grid>
 </Window>

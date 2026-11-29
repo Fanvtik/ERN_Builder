@@ -3,9 +3,11 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ERN_Builder.DTO.Graph;
 using ERN_Builder.Interface.Dialog;
+using ERN_Builder.Interface.Navigation;
 using ERN_Builder.Interface.Repository;
 using ERN_Builder.Model.Sign;
 using ERN_Builder.Service.Graph;
+using ERN_Builder.View.Pages.Sign;
 using Microsoft.Msagl.Drawing;
 
 namespace ERN_Builder.ViewModel.Graphs
@@ -24,9 +26,9 @@ namespace ERN_Builder.ViewModel.Graphs
 		private readonly IMapper _mapper;
 		private readonly IAttachDialog _dialogService;
 		private readonly IImageRepository _imageService;
+		private readonly INavigationService _navigationService;
 		int _nodeCounter = 0;
 
-		private readonly Dictionary<string, Sign> _attachedSigns = new();
 		private readonly Stack<(List<Model.Graph.Node> Nodes, List<EdgeDTO> Edges)> _undoStack = new();
 
 		[ObservableProperty]
@@ -34,6 +36,9 @@ namespace ERN_Builder.ViewModel.Graphs
 
 		[ObservableProperty]
 		private GraphDTO? graph;
+
+		[ObservableProperty]
+		private Node? selectedNode;
 
 		[ObservableProperty]
 		private EdgeDTO? selectedEdge;
@@ -46,9 +51,6 @@ namespace ERN_Builder.ViewModel.Graphs
 
 		[ObservableProperty]
 		private Model.Graph.Node? endNode;
-
-		[ObservableProperty]
-		private Node? selectedNode;
 
 		[ObservableProperty]
 		private string status = "Граф порожній";
@@ -100,12 +102,13 @@ namespace ERN_Builder.ViewModel.Graphs
 	IGraphRepository service,
 	IMapper mapper,
 	IAttachDialog attachDialog,
-	IImageRepository imageService)
+	IImageRepository imageService,INavigationService navigation)
 		{
 			_service = service;
 			_mapper = mapper;
 			_dialogService = attachDialog;
 			_imageService = imageService;
+			_navigationService= navigation;
 		}
 
 		partial void OnCurrentModeChanged(GraphMode value)
@@ -126,16 +129,6 @@ namespace ERN_Builder.ViewModel.Graphs
 			if (Graph == null) return;
 			SaveNodePositions();
 			GraphContainer = GraphDrawingFactory.Create(Graph, CurrentMode);
-
-			// Відновлюємо прив'язані знаки після перестворення MSAGL-вузлів
-			foreach (var pair in _attachedSigns)
-			{
-				var msaglNode = GraphContainer.FindNode(pair.Key);
-				if (msaglNode != null)
-					msaglNode.UserData = pair.Value;
-			}
-
-
 		}
 
 		private void SaveUndoState()
@@ -206,7 +199,6 @@ namespace ERN_Builder.ViewModel.Graphs
 			if (loadedGraph == null)
 				throw new Exception("Graph was not Found");
 
-			_attachedSigns.Clear();
 			_undoStack.Clear();
 			Graph = _mapper.Map<GraphDTO>(loadedGraph);
 			_nodeCounter = Graph.Nodes.Count;
@@ -293,7 +285,6 @@ namespace ERN_Builder.ViewModel.Graphs
 			SaveUndoState();
 			Graph.Nodes.Clear();
 			Graph.Edges.Clear();
-			_attachedSigns.Clear();
 			_nodeCounter = 0;
 			SelectedNode = null;
 			SelectedEdge = null;
@@ -331,8 +322,6 @@ namespace ERN_Builder.ViewModel.Graphs
 				.ToList();
 			foreach (var edge in edgesToRemove)
 				Graph.Edges.Remove(edge);
-
-			_attachedSigns.Remove(id);
 			RefreshGraph();
 		}
 
@@ -398,93 +387,26 @@ namespace ERN_Builder.ViewModel.Graphs
 		}
 
 		[RelayCommand]
-		private void OpenTemplate()
-		{
-			if (Graph == null) return;
-
-			SaveUndoState();
-			Graph.Nodes.Clear();
-			Graph.Edges.Clear();
-			_attachedSigns.Clear();
-
-			string p = $"G{Graph.Id}_";
-			string center = $"{p}C0";
-			string n1 = $"{p}N1";
-			string n2 = $"{p}N2";
-			string n3 = $"{p}N3";
-
-			Graph.Nodes.Add(new Model.Graph.Node { VertexId = center, Label = "C0", GraphId = Graph.Id });
-			Graph.Nodes.Add(new Model.Graph.Node { VertexId = n1, Label = "N1", GraphId = Graph.Id });
-			Graph.Nodes.Add(new Model.Graph.Node { VertexId = n2, Label = "N2", GraphId = Graph.Id });
-			Graph.Nodes.Add(new Model.Graph.Node { VertexId = n3, Label = "N3", GraphId = Graph.Id });
-
-			Graph.Edges.Add(new EdgeDTO { Source = center, Target = n1, Weight = 1, GraphId = Graph.Id });
-			Graph.Edges.Add(new EdgeDTO { Source = center, Target = n2, Weight = 1, GraphId = Graph.Id });
-			Graph.Edges.Add(new EdgeDTO { Source = center, Target = n3, Weight = 1, GraphId = Graph.Id });
-
-			_nodeCounter = Graph.Nodes.Count;
-			SelectedNode = null;
-
-			RefreshGraph();
-			Status = "Завантажено шаблон «Перехрестя 2×1»";
-		}
-
-		[RelayCommand]
 		private void DetailNode()
 		{
 			if (SelectedNode == null || Graph == null)
 				return;
-
-			var nodeModel = Graph.Nodes.FirstOrDefault(n => n.VertexId == SelectedNode.Id);
-			string label = nodeModel?.Label ?? SelectedNode.Id;
-			string nodeKey = $"{Graph.Id}_{SelectedNode.Id}";
-
-			var signs = new List<object>();
-
-			if (nodeModel?.Signs != null)
-				signs.AddRange(nodeModel.Signs);
-
-			if (SelectedNode.UserData != null && !signs.Contains(SelectedNode.UserData))
-				signs.Add(SelectedNode.UserData);
-
-			var window = new View.IntersectionDetailWindow(nodeKey, label, signs, _imageService)
-			{
-				Owner = System.Windows.Application.Current.MainWindow
-			};
-			window.ShowDialog();
+			_navigationService.NavigateTo<GraphPage>(SelectedNode.Id);
 		}
 
 		[RelayCommand]
 		private async Task AttachSign()
 		{
-			if (Graph == null || SelectedNode == null)
+			if (SelectedNode?.UserData is not Model.Graph.Node node)
 			{
 				Status = "Оберіть вершину";
 				return;
 			}
-			var selectedSign = await _dialogService.ShowAsync();
 
-			if (selectedSign == null)
-			{
+			if (!await _dialogService.ShowAsync(node))
 				return;
-			}
-			var nodeModel = Graph.Nodes.FirstOrDefault(n => n.VertexId == SelectedNode.Id);
-			if (nodeModel != null)
-			{
-				_attachedSigns[nodeModel.VertexId] = selectedSign;
-				string baseLabel = nodeModel.Label.Split('\n')[0];
-				nodeModel.Label = $"{baseLabel}\n№{selectedSign.Number}";
-				RefreshGraph();
 
-				var updatedNode = GraphContainer.FindNode(nodeModel.VertexId);
-				if (updatedNode != null)
-				{
-					updatedNode.UserData = selectedSign;
-					SelectedNode = updatedNode;
-				}
-			}
-
-			Status = $"До вершини {SelectedNode?.Id} прив'язано знак \"{selectedSign.Name}\"";
+			Status = "Знаки оновлено";
 		}
 
 		private void SaveNodePositions()

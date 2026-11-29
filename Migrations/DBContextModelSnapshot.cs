@@ -88,6 +88,9 @@ namespace ERN_Builder.Migrations
                     b.Property<double?>("PosY")
                         .HasColumnType("REAL");
 
+                    b.Property<int?>("SubGraphId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("VertexId")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -95,6 +98,8 @@ namespace ERN_Builder.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("GraphId");
+
+                    b.HasIndex("SubGraphId");
 
                     b.ToTable("Nodes");
                 });
@@ -181,7 +186,14 @@ namespace ERN_Builder.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("ERN_Builder.Model.Graph.Graph", "SubGraph")
+                        .WithMany("SubGraphNodes")
+                        .HasForeignKey("SubGraphId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Graph");
+
+                    b.Navigation("SubGraph");
                 });
 
             modelBuilder.Entity("ERN_Builder.Model.Sign.Sign", b =>
@@ -215,6 +227,8 @@ namespace ERN_Builder.Migrations
                     b.Navigation("Edges");
 
                     b.Navigation("Nodes");
+
+                    b.Navigation("SubGraphNodes");
                 });
 #pragma warning restore 612, 618
         }
