@@ -28,7 +28,7 @@ namespace ERN_Builder.ViewModel.Graphs
         int _nodeCounter = 0;
 
         [ObservableProperty]
-        private Microsoft.Msagl.Drawing.Graph graphContainer = new("Graph");
+        private Graph graphContainer = new("Graph");
 
         [ObservableProperty]
         private GraphDTO? graph;
@@ -46,7 +46,7 @@ namespace ERN_Builder.ViewModel.Graphs
         private Model.Graph.Node? endNode;
 
         [ObservableProperty]
-        private Microsoft.Msagl.Drawing.Node? selectedNode;
+        private Node? selectedNode;
 
         [ObservableProperty]
         private string status = "Граф порожній";
@@ -126,6 +126,8 @@ namespace ERN_Builder.ViewModel.Graphs
                 if (msaglNode != null)
                     msaglNode.UserData = pair.Value;
             }
+            
+               
         }
 
         private void SaveUndoState()
